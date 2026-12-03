@@ -1094,6 +1094,38 @@ mascota visible al abrir; Kardex de 9 columnas sin overflow en 1440 (1092/1096) 
 1280 (911/912); sin excepciones ni errores de consola. Versión **1.17.0** y
 assets con `?v=1.17.0`.
 
+## 5.28 Icono de moto, mascota estilo login y Kardex legible (03/12/2026)
+
+**1. Encabezados del Kardex.** “Referencia / Documento” se solapaba con
+“Concepto / Descripción” porque `.data-table thead th` (0,1,2) imponía
+`white-space: nowrap` sobre `.treasury-kardex th` (0,1,1). Se subió la
+especificidad a `.treasury-kardex thead th` con `white-space: normal` y
+`overflow-wrap: anywhere`. Verificado: 0 encabezados con desbordamiento.
+
+**2. Fecha duplicada.** La línea “Valor …” solo se muestra si
+`fecha_valor !== fecha_operacion`.
+
+**3. Asistente.**
+- Lanzador: **icono de moto de reparto** (SVG) en lugar del casco, manteniendo
+  el círculo de 62 px y el punto de estado.
+- Mascota del encabezado rediseñada para parecerse al **personaje del login**:
+  casco navy con franja naranja y visor azul (gradiente), armadura con placas,
+  hombreras, guantes, botas y mochila de reparto con detalles naranja/azul.
+
+**4. Datos de prueba.** `loadDemoData()` genera **4 movimientos por mes** (2
+entradas y 2 salidas) con conceptos distintos: cobro app, gasto operativo,
+comisión bancaria y cobro de comisión en efectivo. En el mes en curso usa los
+últimos 4 días hasta hoy (3 movimientos si el día es 3), siempre en orden
+cronológico ascendente.
+
+**5. Tasa BCV.** Se eliminó la línea “1.000 Bs = $…” del popover; queda solo
+“1 USD = Bs …”, la fecha y la fuente.
+
+**Validación:** demo 10→4, 11→4 y 12→3 movimientos con 2/2/1 entradas y
+conceptos variados; encabezados sin solape; fecha única; icono con 2 ruedas y
+caja; mascota 46×62 con 2 gradientes; sin excepciones. Versión **1.18.0** y
+assets `?v=1.18.0`.
+
 ---
 
 ## 6. Próximas tareas pendientes (opcionales)

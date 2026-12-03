@@ -64,10 +64,11 @@ roles y permisos granulares.
 ## Asistente Inteligente ENVIA (v1.14.0)
 
 - **Lanzador flotante** en la esquina inferior derecha, visible solo con sesión
-  activa: círculo con **icono de casco** (sin texto). Al abrir la ventana de
-  cristal aparece un **motorizado uniformado de pie**, junto con el historial y
-  cuatro preguntas rápidas que se envían al pulsarlas. Los avisos del sistema se
-  muestran **arriba a la derecha** para no tapar el lanzador.
+  activa: círculo con **icono de moto de reparto** (sin texto). Al abrir la
+  ventana de cristal aparece un **motorizado uniformado de pie** con el estilo
+  del personaje del login, junto con el historial y cuatro preguntas rápidas que
+  se envían al pulsarlas. Los avisos del sistema se muestran **arriba a la
+  derecha** para no tapar el lanzador.
 - **Google Gemini** con `system_instruction` corporativo: solo responde sobre
   ENVIA ERP y rechaza temas generales, política, clima, recetas o programación
   ajena al sistema.
@@ -139,8 +140,9 @@ dejaría de tratarlo como sitio estático y el build fallaría.
   tercero y observaciones. Requiere la migración
   `supabase/migrations/20261203000000_treasury_movement_details.sql`.
 - **Datos de prueba.** El botón *Cargar datos de prueba* crea las cuentas
-  «Banco Prueba VES» y «Banco Prueba USD» con movimientos de los últimos tres
-  meses, sin tocar las cuentas reales.
+  «Banco Prueba VES» y «Banco Prueba USD» con **cuatro movimientos distintos por
+  mes** (dos entradas y dos salidas) durante los últimos tres meses, sin tocar
+  las cuentas reales.
 - **Reapertura de períodos.** Un mes cerrado bloquea movimientos con fecha igual
   o anterior al corte. El **SuperAdmin** puede reabrirlo desde
   *Mantenimientos → Períodos cerrados*; la reapertura es en cascada (también

@@ -326,7 +326,7 @@
           <table class="data-table treasury-kardex">
             <thead><tr><th>Fecha</th><th>Referencia / Documento</th><th>Concepto / Descripción</th><th>Método / Origen</th><th class="num">Entrada</th><th class="num">Salida</th><th class="num">Saldo</th><th>Estado</th><th class="actions-col"></th></tr></thead>
             <tbody>${rows.map((m) => `<tr class="${m.estado === 'ANULADO' ? 'is-void' : ''}">
-              <td><strong>${ui().date(m.fecha_operacion)}</strong><small class="block muted">Valor ${ui().date(m.fecha_valor)}</small></td>
+              <td><strong>${ui().date(m.fecha_operacion)}</strong>${m.fecha_valor && m.fecha_valor !== m.fecha_operacion ? `<small class="block muted">Valor ${ui().date(m.fecha_valor)}</small>` : ''}</td>
               <td class="mono">${esc(m.referencia || '—')}${m.documento_origen_id ? `<small class="block muted">Doc. ${esc(m.documento_origen_id)}</small>` : ''}${safeUrl(m.comprobante_url) ? `<small class="block"><a href="${esc(safeUrl(m.comprobante_url))}" target="_blank" rel="noopener">Ver comprobante</a></small>` : ''}</td>
               <td><strong>${esc(conceptName(m.concept_id))}</strong><small class="block muted">${esc(m.descripcion || '—')}</small>${m.observaciones ? `<small class="block muted" title="Observaciones">Obs: ${esc(m.observaciones)}</small>` : ''}</td>
               <td>${esc(methodName(m.payment_method_id))}<small class="block muted">${esc(m.origen)}</small></td>

@@ -4519,7 +4519,7 @@ html[data-theme="dark"] .envia-chat-composer { background: linear-gradient(180de
 .treasury-kardex { table-layout: fixed; width: 100%; }
 .treasury-kardex th,
 .treasury-kardex td { padding: 8px 6px; font-size: 10.5px; }
-.treasury-kardex th { white-space: nowrap; }
+.treasury-kardex thead th { white-space: normal; line-height: 1.2; overflow-wrap: anywhere; }
 .treasury-kardex .num { white-space: nowrap; }
 .treasury-kardex td small { font-size: 9px; }
 .treasury-kardex td { overflow-wrap: anywhere; }

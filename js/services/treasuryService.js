@@ -1095,8 +1095,6 @@
       { alias: 'Banco Prueba USD', bank: '00000000-0000-0000-0000-000000000134', moneda: 'USD', saldo: 2500, cta: '1.1.1.03' }
     ];
     const months = lastMonths(3);
-    const inConcept = conceptId('COBRO_APP_CLIENTE');
-    const outConcept = conceptId('GASTO_OPERATIVO');
     let created = 0;
     specs.forEach((spec) => {
       let acc = arr('bankAccounts').find((a) => a.alias === spec.alias);
@@ -1112,24 +1110,36 @@
         audit('bank_accounts', acc.id, 'crear', null, clone(acc));
       }
       if (arr('bankMovements').some((m) => m.bank_account_id === acc.id)) return;
+      const hoy = today();
+      const mesActual = hoy.slice(0, 7);
+      const diaActual = Number(hoy.slice(8, 10));
+      // Cuatro movimientos distintos por mes: dos entradas y dos salidas.
+      const plan = [
+        { tipo: 'ENTRADA', concepto: 'COBRO_APP_CLIENTE', desc: 'Cobro app cliente · carrera', tercero: 'CLIENTE', ref: 'V-19654872' },
+        { tipo: 'SALIDA', concepto: 'GASTO_OPERATIVO', desc: 'Gasto operativo · combustible', tercero: 'INTERNO', ref: '' },
+        { tipo: 'SALIDA', concepto: 'COMISION_BANCARIA', desc: 'Comisión bancaria', tercero: 'INTERNO', ref: '' },
+        { tipo: 'ENTRADA', concepto: 'PAGO_COMISION_EFECTIVO', desc: 'Cobro de comisión en efectivo', tercero: 'CONDUCTOR', ref: 'V-16874321' }
+      ];
       let seq = 0;
       months.forEach((mo) => {
-        [3, 12, 20, 27].forEach((day) => {
+        const days = mo === mesActual
+          ? [diaActual - 3, diaActual - 2, diaActual - 1, diaActual].filter((d) => d >= 1)
+          : [5, 12, 19, 26];
+        days.forEach((day) => {
           const date = mo + '-' + String(day).padStart(2, '0');
-          if (date > today()) return;
-          const isIn = seq % 3 !== 2;
+          if (date > hoy) return;
+          const item = plan[seq % plan.length];
           const monto = spec.moneda === 'VES'
-            ? round((isIn ? 9000 : 3000) + Math.random() * 5000, 2)
-            : round((isIn ? 180 : 50) + Math.random() * 80, 2);
+            ? round((item.tipo === 'ENTRADA' ? 8500 : 2400) + Math.random() * 4200, 2)
+            : round((item.tipo === 'ENTRADA' ? 160 : 45) + Math.random() * 70, 2);
           try {
             registerLocal({
               bank_account_id: acc.id, fecha_operacion: date,
               referencia: 'DEMO-' + spec.moneda + '-' + mo.replace('-', '') + '-' + (seq + 1),
-              tipo: isIn ? 'ENTRADA' : 'SALIDA', origen: 'MANUAL',
-              concept_id: isIn ? inConcept : outConcept,
+              tipo: item.tipo, origen: 'MANUAL', concept_id: conceptId(item.concepto),
               payment_method_id: spec.moneda === 'USD' ? methodId('Zelle') : methodId('Pago Móvil'),
-              tercero_tipo: 'INTERNO', tercero_id: '',
-              descripcion: isIn ? 'Dato de prueba · cobro de servicio' : 'Dato de prueba · gasto operativo',
+              tercero_tipo: item.tercero, tercero_id: item.ref,
+              descripcion: item.desc, observaciones: 'Dato de prueba del mes ' + mo,
               monto_original: monto, moneda: spec.moneda, estado: 'CONFIRMADO'
             });
             created += 1;

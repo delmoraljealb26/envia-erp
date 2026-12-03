@@ -254,7 +254,6 @@
     const updatedLabel = NS.ui.date(updatedRaw);
     const updatedFull = meta.stamp ? NS.ui.dateTime(updatedRaw) : updatedLabel;
     const s = NS.session.getSession();
-    const per1000 = rate ? (1000 / rate) : 0;
     bar.innerHTML = `
       <button class="icon-btn menu-toggle" id="menu-toggle" aria-label="Menú">${NS.ui.icon('menu', 21)}</button>
       <div class="topbar-title">
@@ -275,7 +274,7 @@
             ${canAction('taxes', 'editar') ? `<button type="button" id="bcv-refresh" class="rate-refresh" title="Actualizar la tasa de hoy">${NS.ui.icon('refresh', 14)}</button>` : ''}
           </div>
           <span class="rate-date" title="${NS.ui.esc(updatedFull)} · ${NS.ui.esc(sourceLabel)}">${NS.ui.icon('clock', 11)} Tasa BCV · ${NS.ui.esc(updatedLabel)} · ${NS.ui.esc(sourceLabel)}</span>
-          <span class="rate-convert">1 USD = <b>Bs ${NS.ui.num(rate, 2)}</b><span>1.000 Bs = <b>$ ${NS.ui.num(per1000, 2)}</b></span></span>
+          <span class="rate-convert">1 USD = <b>Bs ${NS.ui.num(rate, 2)}</b></span>
         </div>
         <div class="currency-toggle" role="group" aria-label="Moneda de visualización">
           <button data-cur="USD" class="${NS.ui.currency() === 'USD' ? 'active' : ''}">USD</button>

@@ -790,7 +790,7 @@
       <button type="button" class="envia-chat-launcher" id="envia-chat-launcher" aria-expanded="false" aria-controls="envia-chat-window" aria-label="Abrir asistente ENVIA" title="Asistente ENVIA">
         <span class="envia-chat-launcher-ring" aria-hidden="true"></span>
         <span class="envia-chat-launcher-icon" aria-hidden="true">
-          <svg viewBox="0 0 48 48" fill="none"><path d="M9 28c0-9.4 7.4-17 17-17 9 0 15 5.8 15 13.4 0 4.4-2.4 7.8-6.2 9.5v3.6c0 2.2-1.8 4-4 4H16.8c-2.2 0-4-1.8-4-4v-3.9C10.3 32.2 9 30.3 9 28Z" fill="currentColor" opacity=".96"/><path d="M33.2 16.3c4.4 1 6.9 3.6 6.9 7.4 0 2.7-1.7 5-4.4 6.3L23.5 18c3.1-2 6.6-2.5 9.7-1.7Z" fill="#0b1a30" stroke="#9cc0e6" stroke-width="1.1"/><path d="M11.6 27.4c3.5-6.1 9.3-9.9 15.8-10.4" stroke="#ff8a4c" stroke-width="2.4" stroke-linecap="round"/></svg>
+          <svg viewBox="0 0 48 48" fill="none"><circle cx="12.5" cy="35" r="5" stroke="currentColor" stroke-width="2.3"/><circle cx="35.5" cy="35" r="5" stroke="currentColor" stroke-width="2.3"/><path d="M17.5 35 24 27h7" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M31 27 35 18h4" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 27h9" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><rect x="7" y="14.5" width="10.5" height="9" rx="2.2" fill="#ff8a4c"/><path d="M10.2 14.5v-2.6h4.2v2.6" stroke="#ffd0b0" stroke-width="1.5" stroke-linecap="round"/></svg>
         </span>
         <span class="envia-chat-launcher-dot" id="envia-chat-launcher-dot" aria-hidden="true"></span>
       </button>
@@ -798,21 +798,36 @@
         <header class="envia-chat-head">
           <div class="envia-chat-identity">
             <span class="envia-chat-mascot" aria-hidden="true">
-              <svg viewBox="0 0 96 130" fill="none">
-                <ellipse cx="48" cy="124" rx="27" ry="4" fill="#04101f" opacity=".45"/>
-                <path d="M37 86h9v30h-9z" fill="#0d1f38"/><path d="M50 86h9v30h-9z" fill="#0d1f38"/>
-                <path d="M34 114h13v7H34z" fill="#f05a24"/><path d="M50 114h13v7H50z" fill="#f05a24"/>
-                <rect x="21" y="48" width="13" height="31" rx="5" fill="#1b3a63"/>
-                <path d="M36 44h24c4.4 0 8 3.6 8 8v28c0 3.3-2.7 6-6 6H34c-3.3 0-6-2.7-6-6V52c0-4.4 3.6-8 8-8Z" fill="#12294a"/>
-                <path d="M48 45v40" stroke="#f05a24" stroke-width="2.6"/>
-                <path d="M33 58h30" stroke="#f05a24" stroke-width="1.6" opacity=".65"/>
-                <path d="M32 48c-4.2 1.2-6.4 4.2-6.4 8.4V72" stroke="#12294a" stroke-width="7.5" stroke-linecap="round"/>
-                <path d="M64 48c4.2 1.2 6.4 4.2 6.4 8.4V72" stroke="#12294a" stroke-width="7.5" stroke-linecap="round"/>
-                <circle cx="25.6" cy="75" r="4.4" fill="#e8b48b"/><circle cx="70.4" cy="75" r="4.4" fill="#e8b48b"/>
-                <rect x="44" y="36" width="8" height="9" fill="#e8b48b"/>
-                <path d="M32 27c0-8.6 7-15 16-15s16 6.4 16 15c0 4.2-1.6 7.6-4.2 10v3.2c0 1.8-1.4 3.2-3.2 3.2H39.4c-1.8 0-3.2-1.4-3.2-3.2V37C33.6 34.6 32 31.2 32 27Z" fill="#12294a" stroke="#f05a24" stroke-width="2.2"/>
-                <path d="M53 13.6c5.2 1 8.4 4.4 8.4 9.4 0 3.2-1.7 5.9-4.4 7.6L44.6 15.4c2.4-1.6 5.3-2.3 8.4-1.8Z" fill="#0b1a30" stroke="#9cc0e6" stroke-width="1.2"/>
-                <circle cx="48" cy="66" r="6" fill="#f05a24"/><path d="M45.4 62.4h5.2v2.1h-2.6l2.4 2.7v2.4h-2.4v-2.2l-2.6-2.9v-2.1Z" fill="#fff"/>
+              <svg viewBox="0 0 100 140" fill="none">
+                <defs>
+                  <linearGradient id="cmVisor" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2F6DA8"/><stop offset=".55" stop-color="#143657"/><stop offset="1" stop-color="#0A1828"/></linearGradient>
+                  <linearGradient id="cmArmor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A4A73"/><stop offset="1" stop-color="#12294a"/></linearGradient>
+                </defs>
+                <ellipse cx="50" cy="134" rx="26" ry="4" fill="#04101f" opacity=".45"/>
+                <rect x="18" y="48" width="17" height="38" rx="7" fill="#173052" stroke="#3A5372" stroke-width="1.2"/>
+                <rect x="21" y="54" width="11" height="10" rx="2.4" fill="#0f2440" stroke="#f05a24" stroke-width="1"/>
+                <path d="M23.5 58h6" stroke="#ff9900" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M23.5 61h4" stroke="#005fff" stroke-width="1.4" stroke-linecap="round" opacity=".9"/>
+                <path d="M40 94h9v28h-9z" fill="#0d1f38"/><path d="M53 94h9v28h-9z" fill="#0d1f38"/>
+                <rect x="38" y="120" width="12" height="9" rx="2.5" fill="#12294a"/><rect x="37" y="127" width="13" height="5" rx="2" fill="#f05a24"/>
+                <rect x="52" y="120" width="12" height="9" rx="2.5" fill="#12294a"/><rect x="51" y="127" width="13" height="5" rx="2" fill="#f05a24"/>
+                <path d="M36 52h28c5 0 9 4 9 9v28c0 3.6-2.9 6.5-6.5 6.5h-33C29.9 95.5 27 92.6 27 89V61c0-5 4-9 9-9Z" fill="url(#cmArmor)" stroke="#3C5A80" stroke-width="1.2"/>
+                <rect x="38" y="58" width="10" height="13" rx="3" fill="#0B1626" opacity=".5"/>
+                <rect x="52" y="58" width="10" height="13" rx="3" fill="#0B1626" opacity=".5"/>
+                <path d="M50 53v41" stroke="#f05a24" stroke-width="2.6"/>
+                <path d="M33 72h34" stroke="#005fff" stroke-width="1.6" opacity=".75"/>
+                <ellipse cx="34" cy="58" rx="6" ry="5" fill="#1a3153" stroke="#43618A" stroke-width="1"/>
+                <ellipse cx="66" cy="58" rx="6" ry="5" fill="#1a3153" stroke="#43618A" stroke-width="1"/>
+                <circle cx="50" cy="80" r="6" fill="#f05a24"/>
+                <path d="M47.2 76.6h5.4v2.2h-2.7l2.5 2.8v2.5h-2.5v-2.3l-2.7-3v-2.2Z" fill="#fff"/>
+                <path d="M33 60c-3.6 1.4-5.2 4.4-5.2 8.2v17" stroke="url(#cmArmor)" stroke-width="9" stroke-linecap="round"/>
+                <path d="M67 60c3.6 1.4 5.2 4.4 5.2 8.2v17" stroke="url(#cmArmor)" stroke-width="9" stroke-linecap="round"/>
+                <circle cx="27.8" cy="88" r="5" fill="#0B1626" stroke="#2A3E59" stroke-width="1"/>
+                <circle cx="72.2" cy="88" r="5" fill="#0B1626" stroke="#2A3E59" stroke-width="1"/>
+                <rect x="46" y="42" width="8" height="10" rx="3" fill="#e8b48b"/>
+                <path d="M31 32c0-10 8.5-18 19-18s19 7.6 19 18c0 5-1.9 9-5 11.8v3.2c0 2-1.6 3.6-3.6 3.6H39.6c-2 0-3.6-1.6-3.6-3.6v-3.2C32.9 41 31 37 31 32Z" fill="#12294a" stroke="#f05a24" stroke-width="2.4"/>
+                <path d="M55.5 15.2c6 1.2 9.6 5 9.6 10.8 0 3.6-1.9 6.7-5 8.6L44.6 17.2c2.7-1.8 6-2.5 10.9-2Z" fill="url(#cmVisor)" stroke="#9cc0e6" stroke-width="1.2"/>
+                <path d="M35 31c3.8-7 10.4-11.4 17.6-12" stroke="#ff9900" stroke-width="2.4" stroke-linecap="round"/>
               </svg>
             </span>
             <div>
