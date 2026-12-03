@@ -787,18 +787,34 @@
   /* ------------------------------- Widget -------------------------------- */
   function widgetMarkup() {
     return `
-      <button type="button" class="envia-chat-launcher" id="envia-chat-launcher" aria-expanded="false" aria-controls="envia-chat-window">
+      <button type="button" class="envia-chat-launcher" id="envia-chat-launcher" aria-expanded="false" aria-controls="envia-chat-window" aria-label="Abrir asistente ENVIA" title="Asistente ENVIA">
         <span class="envia-chat-launcher-ring" aria-hidden="true"></span>
         <span class="envia-chat-launcher-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.4 9.6 9.6 0 0 1-3.2-.6L4 21l1.7-4.9A8.2 8.2 0 0 1 3.5 11.5 8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5Z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg>
+          <svg viewBox="0 0 48 48" fill="none"><path d="M9 28c0-9.4 7.4-17 17-17 9 0 15 5.8 15 13.4 0 4.4-2.4 7.8-6.2 9.5v3.6c0 2.2-1.8 4-4 4H16.8c-2.2 0-4-1.8-4-4v-3.9C10.3 32.2 9 30.3 9 28Z" fill="currentColor" opacity=".96"/><path d="M33.2 16.3c4.4 1 6.9 3.6 6.9 7.4 0 2.7-1.7 5-4.4 6.3L23.5 18c3.1-2 6.6-2.5 9.7-1.7Z" fill="#0b1a30" stroke="#9cc0e6" stroke-width="1.1"/><path d="M11.6 27.4c3.5-6.1 9.3-9.9 15.8-10.4" stroke="#ff8a4c" stroke-width="2.4" stroke-linecap="round"/></svg>
         </span>
-        <span class="envia-chat-launcher-label"><strong>Asistente ENVIA</strong><small>Consultas del ERP</small></span>
         <span class="envia-chat-launcher-dot" id="envia-chat-launcher-dot" aria-hidden="true"></span>
       </button>
       <div class="envia-chat-window" id="envia-chat-window" role="dialog" aria-modal="false" aria-labelledby="envia-chat-title" hidden>
         <header class="envia-chat-head">
           <div class="envia-chat-identity">
-            <span class="envia-chat-avatar" aria-hidden="true"><span>E</span><i></i></span>
+            <span class="envia-chat-mascot" aria-hidden="true">
+              <svg viewBox="0 0 96 130" fill="none">
+                <ellipse cx="48" cy="124" rx="27" ry="4" fill="#04101f" opacity=".45"/>
+                <path d="M37 86h9v30h-9z" fill="#0d1f38"/><path d="M50 86h9v30h-9z" fill="#0d1f38"/>
+                <path d="M34 114h13v7H34z" fill="#f05a24"/><path d="M50 114h13v7H50z" fill="#f05a24"/>
+                <rect x="21" y="48" width="13" height="31" rx="5" fill="#1b3a63"/>
+                <path d="M36 44h24c4.4 0 8 3.6 8 8v28c0 3.3-2.7 6-6 6H34c-3.3 0-6-2.7-6-6V52c0-4.4 3.6-8 8-8Z" fill="#12294a"/>
+                <path d="M48 45v40" stroke="#f05a24" stroke-width="2.6"/>
+                <path d="M33 58h30" stroke="#f05a24" stroke-width="1.6" opacity=".65"/>
+                <path d="M32 48c-4.2 1.2-6.4 4.2-6.4 8.4V72" stroke="#12294a" stroke-width="7.5" stroke-linecap="round"/>
+                <path d="M64 48c4.2 1.2 6.4 4.2 6.4 8.4V72" stroke="#12294a" stroke-width="7.5" stroke-linecap="round"/>
+                <circle cx="25.6" cy="75" r="4.4" fill="#e8b48b"/><circle cx="70.4" cy="75" r="4.4" fill="#e8b48b"/>
+                <rect x="44" y="36" width="8" height="9" fill="#e8b48b"/>
+                <path d="M32 27c0-8.6 7-15 16-15s16 6.4 16 15c0 4.2-1.6 7.6-4.2 10v3.2c0 1.8-1.4 3.2-3.2 3.2H39.4c-1.8 0-3.2-1.4-3.2-3.2V37C33.6 34.6 32 31.2 32 27Z" fill="#12294a" stroke="#f05a24" stroke-width="2.2"/>
+                <path d="M53 13.6c5.2 1 8.4 4.4 8.4 9.4 0 3.2-1.7 5.9-4.4 7.6L44.6 15.4c2.4-1.6 5.3-2.3 8.4-1.8Z" fill="#0b1a30" stroke="#9cc0e6" stroke-width="1.2"/>
+                <circle cx="48" cy="66" r="6" fill="#f05a24"/><path d="M45.4 62.4h5.2v2.1h-2.6l2.4 2.7v2.4h-2.4v-2.2l-2.6-2.9v-2.1Z" fill="#fff"/>
+              </svg>
+            </span>
             <div>
               <span class="envia-chat-eyebrow">Asistente inteligente</span>
               <h2 id="envia-chat-title">Asistente ENVIA</h2>

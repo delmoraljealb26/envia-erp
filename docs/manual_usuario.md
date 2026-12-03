@@ -1,6 +1,6 @@
 # Manual de Usuario — ENVIA ERP
 
-**Versión:** 1.7.0 · **Fecha:** diciembre de 2026
+**Versión:** 1.8.1 · **Fecha:** diciembre de 2026
 
 **Para:** Usuarios del sistema ENVIA ERP
 **Cómo abrir:** Doble clic en `index.html` en Google Chrome
@@ -64,7 +64,7 @@ La versión **1.14.0** incorpora el **Asistente Inteligente ENVIA** y consolida 
 - **Dashboard Bento:** las métricas se organizan en celdas de distinto tamaño. Las tablas del sistema se muestran como filas-tarjeta con hover; si hay muchas columnas, desplázate horizontalmente.
 - **Fichas y documentos:** las tarjetas de documentos abren una vista previa ampliada. Los archivos se guardan en Supabase Storage o localmente si no hay conexión.
 - **Cápsula BCV:** muestra la tasa oficial como `LIVE`; al pasar el cursor ves la conversión rápida de USD a VES y de 1.000 Bs a USD.
-- **Asistente Inteligente:** botón flotante en la esquina inferior derecha. Configura tu API Key de Google Gemini en Configuración → Asistente ChatBot y consulta con las preguntas rápidas; si no tienes acceso a Configuración, pide a un SuperAdmin que la configure en este navegador.
+- **Asistente Inteligente:** icono flotante del **casco** en la esquina inferior derecha (solo icono). Al abrirlo aparece el motorizado uniformado y puedes consultar con las preguntas rápidas. Configura tu API Key de Google Gemini en Configuración → Asistente ChatBot; si no tienes acceso a Configuración, pide a un SuperAdmin que la configure. Los avisos aparecen arriba a la derecha para no taparlo.
 
 > Si alguna vez necesitas volver al diseño anterior, ejecuta `revertir_diseno.ps1` desde la carpeta del proyecto. El respaldo está en `_backup_diseno_original/`.
 
@@ -455,7 +455,7 @@ El Kardex es el libro cronológico de cada cuenta. Elige **Banco / Caja** y **Me
 
 Cada cuenta parte de un **saldo inicial** definido al crearla. La barra superior muestra, para el mes elegido: **saldo inicial, entradas, salidas y saldo final** (`saldo inicial + entradas − salidas`). Cada línea muestra **saldo anterior** y **saldo posterior**, calculados solo por el motor de tesorería.
 
-Cada fila muestra además la **referencia y el N° de documento**, el **tercero** (tipo y cédula/RIF), la **descripción**, las **observaciones** y el enlace al **comprobante** si se cargó. Todos esos datos se capturan en el formulario del movimiento. El detalle completo se abre con el icono del ojo.
+Cada fila muestra la **referencia y el N° de documento**, el **concepto con la descripción y las observaciones**, el **método con el origen**, la **entrada**, la **salida**, el **saldo** y el **estado**, todo dentro de la misma ventana. El **tercero**, la **tasa BCV aplicada** y el **saldo anterior** se consultan en el detalle del movimiento (icono del ojo), junto con el enlace al comprobante.
 
 Si quieres probar sin afectar tus cuentas, pulsa **Cargar datos de prueba**: crea «Banco Prueba VES» y «Banco Prueba USD» con movimientos de los últimos tres meses.
 
@@ -645,9 +645,10 @@ Al elegir cualquiera de estas opciones, la pantalla se desplaza directamente a l
 ### Configuración de Asistente ChatBot
 1. Ve al menú lateral → **Configuración del Sistema** → **Asistente ChatBot**.
 2. Pega la **API Key de Google Gemini**. Se guarda solo en `localStorage` de este navegador (`envia_chatbot_v1`); no se sincroniza con Supabase.
-3. Revisa el **Modelo**. El valor por defecto es `gemini-1.5-pro`; puedes cambiarlo por otro modelo habilitado en Google AI Studio.
+3. Revisa el **Modelo**. El valor por defecto es `gemini-3.5-flash`; puedes cambiarlo por otro modelo habilitado en Google AI Studio.
 4. Pulsa **Guardar Credenciales IA**. La app guarda y comprueba la conexión; el resultado aparece en la misma sección.
-5. Abre el asistente con el botón flotante **Asistente ENVIA** o con **Abrir asistente**. Verás cuatro preguntas rápidas; al pulsar una se envía sola y desaparecen.
+5. Abre el asistente con el **icono del casco** de la esquina inferior derecha (solo icono, sin texto) o con **Abrir asistente**. Al abrirlo verás al motorizado uniformado de pie. Hay cuatro preguntas rápidas; al pulsar una se envía sola y desaparecen.
+   - Los avisos del sistema (toast) aparecen **arriba a la derecha**, para no tapar el icono del asistente.
 6. Mientras Gemini responde verás **Pensando...**. Las respuestas aceptan **negritas**, listas y código en línea; el contenido se escapa para evitar HTML inseguro.
 7. El asistente solo consulta los módulos habilitados para tu rol. Si preguntas por un módulo bloqueado, rechazará la consulta. Si no hay API Key, el chat pedirá configurarla antes de enviar.
 8. **Nueva conversación** borra el historial local de la ventana. La clave permanece guardada hasta que la borres desde la configuración del navegador.

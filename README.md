@@ -63,9 +63,11 @@ roles y permisos granulares.
 
 ## Asistente Inteligente ENVIA (v1.14.0)
 
-- **Widget flotante** en la esquina inferior derecha, visible solo con sesión activa.
-  Incluye ventana de cristal, historial de conversación y cuatro preguntas rápidas
-  que se envían automáticamente al pulsarlas.
+- **Lanzador flotante** en la esquina inferior derecha, visible solo con sesión
+  activa: círculo con **icono de casco** (sin texto). Al abrir la ventana de
+  cristal aparece un **motorizado uniformado de pie**, junto con el historial y
+  cuatro preguntas rápidas que se envían al pulsarlas. Los avisos del sistema se
+  muestran **arriba a la derecha** para no tapar el lanzador.
 - **Google Gemini** con `system_instruction` corporativo: solo responde sobre
   ENVIA ERP y rechaza temas generales, política, clima, recetas o programación
   ajena al sistema.
@@ -129,8 +131,9 @@ dejaría de tratarlo como sitio estático y el build fallaría.
   inicial; a partir de ahí el motor calcula el saldo actual con cada movimiento.
   En el Kardex, el saldo final del mes es `saldo inicial + entradas − salidas`.
 - **Kardex Bancario por mes.** Se elige banco/caja y un mes (`input type=month`);
-  no hay rango desde/hasta. La tabla muestra débito/entrada, crédito/salida,
-  saldo anterior y saldo posterior.
+  no hay rango desde/hasta. La tabla cabe en la ventana: fecha, referencia/
+  documento, concepto+descripción+observaciones, método/origen, entrada, salida,
+  saldo y estado. El tercero, la tasa BCV y el saldo anterior están en el detalle.
 - **Detalle del movimiento.** El formulario captura N° de documento,
   observaciones y enlace del comprobante; el Kardex muestra referencia/documento,
   tercero y observaciones. Requiere la migración

@@ -3272,15 +3272,15 @@ html[data-theme="light"] .tab { background: #fff; }
 .data-table .actions-col { padding-right: 10px; }
 
 
-/* Avisos abajo para no tapar la barra de mando ni los títulos. */
+/* Avisos arriba a la derecha: así no chocan con el asistente flotante. */
 #toast-root {
-  top: auto;
-  bottom: 18px;
+  top: 92px;
+  bottom: auto;
   right: 24px;
-  flex-direction: column-reverse;
+  flex-direction: column;
 }
-@media (max-width: 1100px) { #toast-root { bottom: 16px; right: 16px; } }
-@media (max-width: 700px) { #toast-root { bottom: 12px; right: 10px; } }
+@media (max-width: 1100px) { #toast-root { top: 86px; right: 16px; } }
+@media (max-width: 700px) { #toast-root { top: 82px; right: 10px; } }
 
 /* Búsqueda global accesible también en móvil, en formato icono. */
 @media (max-width: 900px) {
@@ -4474,6 +4474,68 @@ html[data-theme="dark"] .envia-chat-composer { background: linear-gradient(180de
   .envia-chat-pill { transition: none !important; animation: none !important; }
 }
 
+/* Lanzador compacto: solo el casco, sin texto, para no chocar con los avisos. */
+.envia-chat-launcher {
+  width: 62px;
+  height: 62px;
+  min-height: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+}
+.envia-chat-launcher-label { display: none !important; }
+.envia-chat-launcher-ring { inset: 5px; width: auto; height: auto; }
+.envia-chat-launcher-icon { width: 48px; height: 48px; }
+.envia-chat-launcher-icon svg { width: 31px; height: 31px; }
+.envia-chat-launcher-dot { top: 7px; right: 7px; }
+.envia-chat-launcher::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 999px;
+  border: 1px solid rgba(240, 90, 36, .45);
+  animation: chatPulse 2.6s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes chatPulse {
+  0% { transform: scale(.92); opacity: .7; }
+  70% { transform: scale(1.18); opacity: 0; }
+  100% { opacity: 0; }
+}
+
+/* Mascota del encabezado: motorizado uniformado de pie. */
+.envia-chat-mascot {
+  flex: 0 0 auto;
+  width: 46px;
+  height: 62px;
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 8px 14px rgba(4, 16, 31, .45));
+}
+.envia-chat-mascot svg { width: 100%; height: 100%; }
+
+/* Kardex compacto: toda la información a la vista sin desplazamiento lateral. */
+.treasury-kardex { table-layout: fixed; width: 100%; }
+.treasury-kardex th,
+.treasury-kardex td { padding: 8px 6px; font-size: 10.5px; }
+.treasury-kardex th { white-space: nowrap; }
+.treasury-kardex .num { white-space: nowrap; }
+.treasury-kardex td small { font-size: 9px; }
+.treasury-kardex td { overflow-wrap: anywhere; }
+.treasury-kardex th:nth-child(1) { width: 88px; }
+.treasury-kardex th:nth-child(2) { width: 124px; }
+.treasury-kardex th:nth-child(4) { width: 104px; }
+.treasury-kardex th:nth-child(5),
+.treasury-kardex th:nth-child(6) { width: 92px; }
+.treasury-kardex th:nth-child(7) { width: 96px; }
+.treasury-kardex th:nth-child(8) { width: 84px; }
+.treasury-kardex th:nth-child(9) { width: 70px; }
+/* En pantallas pequeñas se permite desplazamiento interno para no aplastar las cifras. */
+@media (max-width: 900px) {
+  .treasury-kardex { table-layout: auto; min-width: 720px; }
+}
+
 /* =========================================================================
    TESORER�A Y BANCOS
    ========================================================================= */
@@ -4513,7 +4575,7 @@ html[data-theme="dark"] .envia-chat-composer { background: linear-gradient(180de
 .neg { color: var(--danger) !important; }
 .treasury-kardex td { font-size: 10.5px; }
 .treasury-kardex tbody tr.is-void td { background: var(--danger-bg); opacity: .62; }
-.treasury-kardex tbody tr.is-void td:nth-child(4) strong { text-decoration: line-through; }
+.treasury-kardex tbody tr.is-void td:nth-child(3) strong { text-decoration: line-through; }
 .treasury-mini-list { display: flex; flex-direction: column; padding: 0 8px 8px; }
 .treasury-mini { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; padding: 8px 7px; border: 0; border-bottom: 1px solid #EEF2F8; background: none; text-align: left; border-radius: 8px; transition: background var(--fast); }
 .treasury-mini:hover { background: var(--surface-2); }

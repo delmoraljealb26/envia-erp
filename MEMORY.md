@@ -1065,6 +1065,35 @@ menú que cierra por overlay, Escape y botón, sin overflow ni errores de consol
 El enlace del comprobante solo se renderiza si es `http(s)` (evita `javascript:`).
 Versión visible **1.16.1**; `index.html` referencia los assets con `?v=1.16.1`.
 
+## 5.27 Asistente con casco y Kardex sin desbordamiento (03/12/2026)
+
+**1. El aviso chocaba con el asistente.** `#toast-root` estaba abajo a la derecha
+y el chatbot tiene `z-index: 99999`, así que el aviso quedaba tapado. Se movieron
+los avisos a **arriba a la derecha** (`top: 92px`, responsive 86/82). Verificado:
+sin solapamiento con el lanzador.
+
+**2. Nuevo lanzador del asistente.**
+- Botón **circular de 62 px**, solo **icono de casco** (SVG), sin el texto
+  "Asistente ENVIA / Consultas del ERP"; conserva el punto de estado y añade un
+  pulso suave (`chatPulse`).
+- El encabezado de la ventana muestra un **motorizado uniformado de pie** (SVG
+  con el uniforme navy/naranja), en lugar del avatar "E".
+- Se actualizaron `index.html` y el `widgetMarkup()` de `chatbotService.js`.
+
+**3. Kardex más compacto.** Se eliminan las columnas **Tercero**, **Origen** y
+**Tasa BCV** y el **Saldo anterior**; el origen pasa como línea secundaria del
+método y el resto queda en el modal de detalle. Quedan 9 columnas:
+Fecha · Referencia/Documento · Concepto/Descripción (con observaciones) ·
+Método/Origen · Entrada · Salida · Saldo · Estado · acciones.
+Con `table-layout: fixed` y anchos por columna **no hay scroll horizontal** a
+1440 ni a 1280 px (antes desbordaba 38 px); en ≤900 px se permite scroll interno
+con `min-width: 720px` para no aplastar las cifras.
+
+**Validación:** lanzador 62×62 sin etiqueta; toast en `top: 92px` y sin solape;
+mascota visible al abrir; Kardex de 9 columnas sin overflow en 1440 (1092/1096) y
+1280 (911/912); sin excepciones ni errores de consola. Versión **1.17.0** y
+assets con `?v=1.17.0`.
+
 ---
 
 ## 6. Próximas tareas pendientes (opcionales)

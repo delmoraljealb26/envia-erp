@@ -324,23 +324,19 @@
         </div>
         <div class="table-wrap">
           <table class="data-table treasury-kardex">
-            <thead><tr><th>Fecha</th><th>Referencia / Documento</th><th>Tercero</th><th>Origen</th><th>Concepto / Descripción</th><th>Método</th><th class="num">Tasa BCV</th><th class="num">Débito / Entrada</th><th class="num">Crédito / Salida</th><th class="num">Saldo anterior</th><th class="num">Saldo posterior</th><th>Estado</th><th class="actions-col"></th></tr></thead>
+            <thead><tr><th>Fecha</th><th>Referencia / Documento</th><th>Concepto / Descripción</th><th>Método / Origen</th><th class="num">Entrada</th><th class="num">Salida</th><th class="num">Saldo</th><th>Estado</th><th class="actions-col"></th></tr></thead>
             <tbody>${rows.map((m) => `<tr class="${m.estado === 'ANULADO' ? 'is-void' : ''}">
               <td><strong>${ui().date(m.fecha_operacion)}</strong><small class="block muted">Valor ${ui().date(m.fecha_valor)}</small></td>
               <td class="mono">${esc(m.referencia || '—')}${m.documento_origen_id ? `<small class="block muted">Doc. ${esc(m.documento_origen_id)}</small>` : ''}${safeUrl(m.comprobante_url) ? `<small class="block"><a href="${esc(safeUrl(m.comprobante_url))}" target="_blank" rel="noopener">Ver comprobante</a></small>` : ''}</td>
-              <td>${m.tercero_tipo && m.tercero_tipo !== 'INTERNO' ? `${ui().badge(m.tercero_tipo, 'info')}<small class="block mono">${esc(m.tercero_id || '')}</small>` : '<span class="muted">—</span>'}</td>
-              <td>${ui().badge(m.origen, m.origen === 'REVERSO' ? 'danger' : (m.origen === 'MANUAL' ? 'neutral' : 'info'))}</td>
               <td><strong>${esc(conceptName(m.concept_id))}</strong><small class="block muted">${esc(m.descripcion || '—')}</small>${m.observaciones ? `<small class="block muted" title="Observaciones">Obs: ${esc(m.observaciones)}</small>` : ''}</td>
-              <td>${esc(methodName(m.payment_method_id))}</td>
-              <td class="num">${ui().bs(m.tasa_bcv_aplicada)}</td>
-              <td class="num pos">${m.tipo === 'ENTRADA' ? money(m.monto_original, m.moneda) : '—'}<small class="block muted">${m.tipo === 'ENTRADA' ? ui().bs(m.monto_equivalente_ves) : ''}</small></td>
-              <td class="num neg">${m.tipo === 'SALIDA' ? money(m.monto_original, m.moneda) : '—'}<small class="block muted">${m.tipo === 'SALIDA' ? ui().bs(m.monto_equivalente_ves) : ''}</small></td>
-              <td class="num">${money(m.saldo_anterior, acc ? acc.moneda : m.moneda)}</td>
+              <td>${esc(methodName(m.payment_method_id))}<small class="block muted">${esc(m.origen)}</small></td>
+              <td class="num pos">${m.tipo === 'ENTRADA' ? money(m.monto_original, m.moneda) : '—'}${m.tipo === 'ENTRADA' ? `<small class="block muted">${ui().bs(m.monto_equivalente_ves)}</small>` : ''}</td>
+              <td class="num neg">${m.tipo === 'SALIDA' ? money(m.monto_original, m.moneda) : '—'}${m.tipo === 'SALIDA' ? `<small class="block muted">${ui().bs(m.monto_equivalente_ves)}</small>` : ''}</td>
               <td class="num"><strong>${money(m.saldo_posterior, acc ? acc.moneda : m.moneda)}</strong></td>
               <td>${ui().badge(m.estado, tone(m.estado))}${m.motivo_anulacion ? `<small class="block muted">${esc(m.motivo_anulacion)}</small>` : ''}</td>
-              <td class="actions-col"><button class="icon-btn" data-movement="${esc(m.id)}" title="Ver detalle">${ui().icon('eye', 15)}</button>
+              <td class="actions-col"><button class="icon-btn" data-movement="${esc(m.id)}" title="Ver detalle (tasa, tercero, saldo anterior)">${ui().icon('eye', 15)}</button>
                 ${can('anular') && ['CONFIRMADO', 'CONCILIADO'].includes(m.estado) ? `<button class="icon-btn danger" data-void="${esc(m.id)}" title="Anular con reverso espejo">${ui().icon('trash', 15)}</button>` : ''}</td>
-            </tr>`).join('') || `<tr><td colspan="13">${ui().empty('book', 'Sin movimientos', 'Ajusta los filtros o registra una operación.')}</td></tr>`}</tbody>
+            </tr>`).join('') || `<tr><td colspan="9">${ui().empty('book', 'Sin movimientos', 'Ajusta los filtros o registra una operación.')}</td></tr>`}</tbody>
           </table>
         </div>
       </section>`;
