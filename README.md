@@ -120,6 +120,29 @@ vercel redeploy <deployment-url>
 El repositorio es estático: **no debe añadirse `package.json`**, porque Vercel
 dejaría de tratarlo como sitio estático y el build fallaría.
 
+## Tesorería y Bancos
+
+- **Solo VES y USD.** No se opera con criptomonedas: se eliminaron el método
+  Binance Pay, la cuenta Binance USDT y cualquier conversión con USDT. Al
+  arrancar se limpian los catálogos antiguos que aún los contuvieran.
+- **Saldo inicial por cuenta.** Al registrar un banco o caja se indica su saldo
+  inicial; a partir de ahí el motor calcula el saldo actual con cada movimiento.
+  En el Kardex, el saldo final del mes es `saldo inicial + entradas − salidas`.
+- **Kardex Bancario por mes.** Se elige banco/caja y un mes (`input type=month`);
+  no hay rango desde/hasta. La tabla muestra débito/entrada, crédito/salida,
+  saldo anterior y saldo posterior.
+- **Datos de prueba.** El botón *Cargar datos de prueba* crea las cuentas
+  «Banco Prueba VES» y «Banco Prueba USD» con movimientos de los últimos tres
+  meses, sin tocar las cuentas reales.
+- **Reapertura de períodos.** Un mes cerrado bloquea movimientos con fecha igual
+  o anterior al corte. El **SuperAdmin** puede reabrirlo desde
+  *Mantenimientos → Períodos cerrados*; la reapertura es en cascada (también
+  abre los cierres posteriores de esa cuenta) y queda registrada en la bitácora
+  con usuario, fecha y motivo.
+- **Resumen de Tesorería.** Sustituye al antiguo «Mix de métodos · 30 días»: una
+  tabla histórica completa por método (operaciones, entradas, salidas y neto),
+  sin necesidad de hover.
+
 ## Experiencia visual
 
 - **ENVIA Spatial OS**: dock flotante de cristal, dashboard Bento asimétrico,

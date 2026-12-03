@@ -407,7 +407,7 @@
     { codigo: '1.1.1.02', nombre: 'Banco Mercantil · Cta. Corriente VES', nivel: 'Cuenta de Movimiento', naturaleza: 'Deudora', moneda: 'VES' },
     { codigo: '1.1.1.03', nombre: 'Banco Banesco · Cta. Corriente USD', nivel: 'Cuenta de Movimiento', naturaleza: 'Deudora', moneda: 'USD' },
     { codigo: '1.1.1.04', nombre: 'Pago Móvil / Caja Chica', nivel: 'Cuenta de Movimiento', naturaleza: 'Deudora', moneda: 'VES' },
-    { codigo: '1.1.1.05', nombre: 'Banco Binance · Wallet USDT', nivel: 'Cuenta de Movimiento', naturaleza: 'Deudora', moneda: 'USD' },
+    { codigo: '1.1.1.05', nombre: 'Banco / Billetera USD', nivel: 'Cuenta de Movimiento', naturaleza: 'Deudora', moneda: 'USD' },
     { codigo: '1.1.1.06', nombre: 'Caja Efectivo USD', nivel: 'Cuenta de Movimiento', naturaleza: 'Deudora', moneda: 'USD' },
     { codigo: '1.1.1.07', nombre: 'Banco Banesco · Cta. Corriente VES', nivel: 'Cuenta de Movimiento', naturaleza: 'Deudora', moneda: 'VES' },
     { codigo: '1.1.2', nombre: 'Cuentas por Cobrar', nivel: 'Rubro', naturaleza: 'Deudora', moneda: 'VES' },

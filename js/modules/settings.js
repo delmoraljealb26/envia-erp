@@ -506,17 +506,18 @@
           <form id="chatbot-form" class="form-grid" autocomplete="off">
             <label class="field field-full"><span>API Key de Google Gemini</span>
               <div class="secret-input">
-                <input name="apiKey" id="chatbot-api-key" type="password" value="${chatbotCanWrite && !chatbotServer ? ui.esc(chatbotCfg.apiKey || '') : ''}" placeholder="${chatbotServer ? 'Gestionada en el servidor' : (chatbotConfigured && !chatbotCanWrite ? 'Configurada en este navegador' : 'AIza...')}" ${chatbotCanWrite && !chatbotServer ? '' : 'disabled'}>
-                ${chatbotCanWrite && !chatbotServer ? `<button type="button" class="icon-btn" id="toggle-chatbot-key" title="Mostrar u ocultar">${ui.icon('eye', 17)}</button>` : ''}
+                <input name="apiKey" id="chatbot-api-key" type="password" value="${chatbotCanWrite ? ui.esc(chatbotCfg.apiKey || '') : ''}" placeholder="${chatbotConfigured && !chatbotCanWrite && !chatbotHasLocalKey ? 'Configurada en este navegador' : 'AIza...'}" ${chatbotCanWrite ? '' : 'disabled'}>
+                ${chatbotCanWrite ? `<button type="button" class="icon-btn" id="toggle-chatbot-key" title="Mostrar u ocultar">${ui.icon('eye', 17)}</button>` : ''}
               </div>
-              <small>${chatbotServer ? 'El asistente ya usa la clave configurada en el servidor. Este campo es opcional: solo hace falta si quieres que este navegador use su propia clave.' : 'Se guarda solo en este navegador (localStorage). No se envía a Supabase. En producción usa un proxy backend para no exponer la clave.'}</small>
+              <small>${chatbotServer ? 'Se guarda en este navegador igual que la configuración de Supabase. Si hay clave local, este navegador la usa; si no, se usa la clave del servidor.' : 'Se guarda solo en este navegador (localStorage), igual que la configuración de Supabase. No se envía a Supabase ni se comparte con otros usuarios.'}</small>
             </label>
             <label class="field field-full"><span>Modelo</span>
-              <input name="model" value="${ui.esc(chatbotCfg.model || 'gemini-3.5-flash')}" placeholder="gemini-3.5-flash" ${chatbotCanWrite && !chatbotServer ? '' : 'disabled'}>
-              <small>${chatbotServer ? 'El servidor decide el modelo disponible y prueba los de respaldo automáticamente si Google no responde.' : 'Valor por defecto: <strong>gemini-3.5-flash</strong>. Si tu API Key no tiene acceso, prueba otro modelo disponible en Google AI Studio (por ejemplo <strong>gemini-3.5-flash-lite</strong> o <strong>gemini-3.1-flash-lite</strong>).'}</small>
+              <input name="model" value="${ui.esc(chatbotCfg.model || 'gemini-3.5-flash')}" placeholder="gemini-3.5-flash" ${chatbotCanWrite ? '' : 'disabled'}>
+              <small>Valor por defecto: <strong>gemini-3.5-flash</strong>. Si tu API Key no tiene acceso, prueba otro modelo disponible en Google AI Studio (por ejemplo <strong>gemini-3.5-flash-lite</strong> o <strong>gemini-3.1-flash-lite</strong>). El servidor prueba los de respaldo automáticamente.</small>
             </label>
             <div class="field-full form-actions">
               ${chatbotCanWrite ? `<button type="button" class="btn btn-ghost" id="chatbot-test">${ui.icon('link', 15)} Probar conexión</button><button type="button" class="btn btn-primary" id="chatbot-save">${ui.icon('check', 15)} Guardar Credenciales IA</button>` : `<span class="readonly-chip">${ui.icon('eye', 13)} Solo lectura</span>`}
+              ${chatbotHasLocalKey && chatbotServer ? `<button type="button" class="btn btn-ghost" id="chatbot-clear">${ui.icon('refresh', 15)} Usar clave del servidor</button>` : ''}
               <button type="button" class="btn btn-ghost" id="chatbot-open" data-chat-open>${ui.icon('sparkles', 15)} Abrir asistente</button>
             </div>
           </form>
@@ -733,6 +734,16 @@
             chatbotTestResult = { ok: false, message: e.message, at: new Date().toISOString() };
             ui.toast(e.message, 'error');
           }
+          render(view);
+        });
+      }
+      const clearChatbot = $('#chatbot-clear');
+      if (clearChatbot) {
+        clearChatbot.addEventListener('click', async () => {
+          const ok = await ui.confirm({ title: 'Usar clave del servidor', message: 'Se borrará la API Key guardada en este navegador y el asistente usará la clave configurada en el servidor.', confirmText: 'Continuar' });
+          if (!ok) return;
+          NS.chatbot.clearConfig();
+          ui.toast('Se usará la clave del servidor.', 'success');
           render(view);
         });
       }

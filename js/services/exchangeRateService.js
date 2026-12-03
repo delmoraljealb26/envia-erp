@@ -8,9 +8,9 @@
      - /bcv/available-dates.json  → fechas con tasa publicada
      - /bcv/{yyyy}/{m}/{d}.json   → tasa de una fecha concreta
 
-   La API key `x-dolarvzla-key` solo es necesaria para los endpoints USDT
-   (Binance); las tasas BCV se sirven desde el CDN público. Por seguridad no
-   se incrusta ninguna clave en el frontend (Artículo 11 de la Constitución).
+   Solo se consumen los endpoints públicos de tasa BCV. La aplicación no
+   opera con criptomonedas ni usa endpoints de exchanges. Por seguridad no se
+   incrusta ninguna clave en el frontend (Artículo 11 de la Constitución).
 
    Reglas de negocio (Constitución ENVIA ERP):
    - La moneda funcional contable es VES.

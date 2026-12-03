@@ -957,6 +957,56 @@ el chatbot ni el workflow de keep-alive.
   transferencia con diferencial, reverso espejo, aprobación de bandeja,
   bloqueo de período cerrado y bloqueo de referencia duplicada.
 
+## 5.24 Ajustes de Tesorería, cripto y experiencia (03/12/2026)
+
+**1. Configuración del ChatBot/Gemini persistente.** El formulario se comporta
+igual que el de Supabase: la API Key y el modelo se guardan en `localStorage`
+(`envia_chatbot_v1`), se rellenan al recargar y ahora el campo es editable aun
+con proxy activo. Si existe clave local, este navegador la usa; si no, se usa la
+clave del servidor. Se añadió el botón **Usar clave del servidor**.
+
+**2. Sin criptomonedas + textos reparados.**
+- Eliminados Binance Pay, la cuenta Binance USDT y las conversiones USDT.
+  `normalizeCurrency` solo admite VES/USD.
+- `sanitizeLegacy()` corre en cada arranque y tras `pullRemote()`: elimina
+  catálogos/ movimientos cripto heredados y renombra cuentas contables con
+  «Binance/USDT».
+- `fixText()` + `repairDeep()` reparan mojibake (`Pago MÃ³vil` → `Pago Móvil`)
+  en todo el `db`, incluidas las descripciones de asientos, y se persiste.
+
+**3. Saldo inicial y Kardex mensual.**
+- Cada cuenta guarda `saldo_inicial` y el motor calcula `saldo_actual`.
+- `accountMonth(accountId, mes)` devuelve saldo inicial, entradas, salidas y
+  saldo final del mes usando la variación de saldo (segura entre monedas).
+- La pestaña pasó a llamarse **Kardex Bancario** y se filtra por banco y mes
+  (`input type=month`), sin rango desde/hasta.
+
+**4. Reapertura de períodos.** `closedPeriods()` y `reopenPeriod(id, motivo)`.
+La reapertura es **en cascada** (abre también cierres posteriores de la cuenta),
+devuelve a CONFIRMADO los movimientos conciliados y registra auditoría con
+usuario, fecha y motivo. UI en *Mantenimientos → Períodos cerrados*, visible y
+operativa solo para SuperAdmin.
+
+**5. Resumen de Tesorería.** Se retiró el donut «Mix de métodos · 30 días»
+(requería hover) y el flujo de caja pasó a histórico. Ahora hay una tabla
+completa por método con operaciones, entradas, salidas y neto.
+
+**6. Datos de prueba.** `loadDemoData()` crea «Banco Prueba VES» y
+«Banco Prueba USD» con movimientos de los últimos 3 meses (cuentas dedicadas,
+para no chocar con la regla de fechas secuenciales de las cuentas reales).
+
+**7. Flecha del menú lateral.** Se añadió `.nav-row` como contenedor de la fila
+y el `.nav-toggle` se ancla a ella (antes usaba `top:50%` sobre `.nav-module`,
+que crece al abrir el acordeón y desplazaba la flecha hasta un subitem).
+`setSidebarModuleOpen`, el clic del módulo y el resaltado activo usan
+`closest('.nav-module')`.
+
+**Validación:** 14 rutas sin errores de consola; reparación de mojibake;
+resumen sin «30 días» ni USDT; Kardex con saldo inicial/final y cambio de mes;
+18 movimientos demo; cierre de mes bloquea (`El período contable está cerrado`),
+reapertura lo libera y deja 1 registro en `treasuryAuditLogs` y 1 en la
+bitácora; flecha del sidebar centrada (delta 0 px).
+
 ---
 
 ## 6. Próximas tareas pendientes (opcionales)

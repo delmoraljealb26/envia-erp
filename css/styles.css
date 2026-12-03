@@ -337,6 +337,10 @@ svg { flex-shrink: 0; }
 
 /* Acorde贸n de m贸dulos del sidebar */
 .nav-module { margin-bottom: 1px; position: relative; }
+/* La flecha se ancla a la fila del m贸dulo, no al m贸dulo completo: al abrir el
+   acorde贸n el m贸dulo crece y la flecha se desplazaba hasta un subitem. */
+.nav-row { position: relative; display: flex; align-items: center; }
+.nav-row > .nav-item { flex: 1 1 auto; min-width: 0; }
 .nav-item-parent {
   display: flex;
   align-items: center;
@@ -4462,7 +4466,7 @@ html[data-theme="dark"] .envia-chat-composer { background: linear-gradient(180de
 }
 
 /* =========================================================================
-   TESORER虯 Y BANCOS
+   TESORER锟紸 Y BANCOS
    ========================================================================= */
 .treasury-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
 .treasury-kpi { position: relative; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 13px 15px 14px; box-shadow: var(--shadow-sm); }

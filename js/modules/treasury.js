@@ -13,20 +13,19 @@
   const ui = () => NS.ui;
 
   const TABS = [
-    { id: 'resumen', label: 'Resumen', icon: 'bank', sub: 'treasury-summary' },
+    { id: 'resumen', label: 'Resumen de Tesorería', icon: 'bank', sub: 'treasury-summary' },
     { id: 'bandeja', label: 'Bandeja Apps', icon: 'activity', sub: 'treasury-queue' },
-    { id: 'kardex', label: 'Kardex y operaciones', icon: 'book', sub: 'treasury-kardex' },
+    { id: 'kardex', label: 'Kardex Bancario', icon: 'book', sub: 'treasury-kardex' },
     { id: 'reportes', label: 'Reportes', icon: 'chart', sub: 'treasury-reports' },
     { id: 'mantenimiento', label: 'Mantenimientos', icon: 'settings', sub: 'treasury-master' }
   ];
   const STATUS_TONE = { CONFIRMADO: 'success', CONCILIADO: 'info', BORRADOR: 'warning', ANULADO: 'danger', PENDIENTE: 'warning', APROBADO: 'success', RECHAZADO: 'danger', CERRADA: 'success', ABIERTA: 'warning' };
-  const state = { tab: 'resumen', account: '', kfrom: '', kto: '', ktipo: '', korigen: '', kestado: '', kq: '', qtype: '', qstatus: '', report: 'account', rfrom: '', rto: '', master: 'banks' };
+  const state = { tab: 'resumen', account: '', kmonth: '', ktipo: '', korigen: '', kestado: '', kq: '', qtype: '', qstatus: '', report: 'summary', rfrom: '', rto: '', master: 'banks', masterSection: 'catalogs' };
 
   function can(action) { return NS.app.canAction('treasury', action); }
   function money(v, currency) {
     const n = Number(v) || 0;
-    if (currency === 'VES') return ui().bs(n);
-    if (currency === 'USDT') return '$ ' + ui().usdRaw(n) + ' USDT';
+    if (String(currency || '').toUpperCase() === 'VES') return ui().bs(n);
     return ui().usd(n);
   }
   function field(label, html, cls) { return `<label class="field ${cls || ''}"><span>${esc(label)}</span>${html}</label>`; }
@@ -101,8 +100,8 @@
   /* ============================== RESUMEN ================================ */
   function renderSummary(content, view) {
     const s = T().summary();
-    const cf = T().cashflow(NS.store.iso(30), NS.store.today());
-    const mix = T().methodMix(NS.store.iso(30), NS.store.today());
+    const cf = T().cashflow('', '');
+    const methods = T().methodSummary();
     const recent = T().movements({}).slice(-6).reverse();
     content.innerHTML = `
       <div class="treasury-kpis">
@@ -114,7 +113,7 @@
         <article class="treasury-kpi treasury-kpi-usd">
           <span class="treasury-kpi-label">${ui().icon('wallet', 15)} Saldo USD</span>
           <strong>${ui().usd(s.byCurrency.USD)}</strong>
-          <small>USDT ${ui().usd(s.byCurrency.USDT)}</small>
+          <small>${activeAccounts().filter((a) => a.moneda === 'USD').length} cuenta(s)</small>
         </article>
         <article class="treasury-kpi treasury-kpi-total">
           <span class="treasury-kpi-label">${ui().icon('chart', 15)} Equivalente total</span>
@@ -142,7 +141,7 @@
               <tbody>${T().position().map((a) => `<tr>
                 <td><strong>${esc(a.alias)}</strong><small class="block mono">${esc(a.numero_cuenta || '—')}</small></td>
                 <td>${esc(a.banco)}<small class="block muted">${esc(a.tipo)}</small></td>
-                <td>${ui().badge(a.moneda, a.moneda === 'USDT' ? 'purple' : 'info')}</td>
+                <td>${ui().badge(a.moneda, 'info')}</td>
                 <td class="num"><strong>${money(a.saldo_actual, a.moneda)}</strong></td>
                 <td class="num">${ui().bs(a.equivalente_ves)}</td>
                 <td class="actions-col"><button class="icon-btn" data-open-kardex="${esc(a.id)}" title="Abrir Kardex">${ui().icon('arrowRight', 15)}</button></td>
@@ -151,14 +150,25 @@
           </div>
         </section>
         <section class="card">
-          <div class="card-head"><div><h3>Mix de métodos · 30 días</h3><p>Volumen equivalente en VES</p></div></div>
-          ${mix.length ? ui().donut(mix.map((m) => ({ label: m.metodo, value: m.volumen })), { size: 168, stroke: 22, centerLabel: 'VOLUMEN VES', format: ui().bs }) : ui().empty('chart', 'Sin movimientos', 'Registra operaciones para ver el mix.')}
+          <div class="card-head"><div><h3>Resumen de Tesorería</h3><p>Todos los métodos de pago · histórico completo, sin hover</p></div></div>
+          <div class="table-wrap">
+            <table class="data-table treasury-table">
+              <thead><tr><th>Método</th><th class="num">Operaciones</th><th class="num">Entradas VES</th><th class="num">Salidas VES</th><th class="num">Neto VES</th></tr></thead>
+              <tbody>${methods.map((m) => `<tr>
+                <td><strong>${esc(m.metodo)}</strong></td>
+                <td class="num">${m.operaciones}</td>
+                <td class="num pos">${ui().bs(m.entradas)}</td>
+                <td class="num neg">${ui().bs(m.salidas)}</td>
+                <td class="num"><strong>${ui().bs(m.neto)}</strong></td>
+              </tr>`).join('') || `<tr><td colspan="5">${ui().empty('wallet', 'Sin movimientos', 'Registra operaciones para ver el resumen.')}</td></tr>`}</tbody>
+            </table>
+          </div>
         </section>
       </div>
 
       <div class="dash-grid">
         <section class="card">
-          <div class="card-head"><div><h3>Flujo de caja · 30 días</h3><p>Por categoría Operativo / Inversión / Financiamiento</p></div><button class="btn btn-ghost btn-sm" data-report="cashflow">${ui().icon('chart', 14)} Ver reporte</button></div>
+          <div class="card-head"><div><h3>Flujo de caja · histórico</h3><p>Por categoría Operativo / Inversión / Financiamiento</p></div><button class="btn btn-ghost btn-sm" data-report="cashflow">${ui().icon('chart', 14)} Ver reporte</button></div>
           ${cf.length ? ui().bars(cf.map((c) => ({ label: c.categoria, value: c.entradas, sub: 'Salidas ' + ui().bs(c.salidas) })), { format: ui().bs }) : ui().empty('chart', 'Sin flujo', 'No hay movimientos confirmados en el período.')}
         </section>
         <section class="card">
@@ -278,35 +288,37 @@
   /* =============================== KARDEX =============================== */
   function renderKardex(content, view) {
     if (!state.account) state.account = defaultAccount();
-    if (!state.kfrom) state.kfrom = NS.store.iso(30);
-    if (!state.kto) state.kto = NS.store.today();
+    if (!state.kmonth) state.kmonth = NS.store.today().slice(0, 7);
     const acc = T().account(state.account);
-    const rows = T().movements({ accountId: state.account, from: state.kfrom, to: state.kto, tipo: state.ktipo, origen: state.korigen, estado: state.kestado, q: state.kq });
-    const entradas = rows.filter((m) => m.tipo === 'ENTRADA' && m.estado !== 'ANULADO').reduce((s, m) => s + (Number(m.monto_equivalente_ves) || 0), 0);
-    const salidas = rows.filter((m) => m.tipo === 'SALIDA' && m.estado !== 'ANULADO').reduce((s, m) => s + (Number(m.monto_equivalente_ves) || 0), 0);
+    const mes = T().accountMonth(state.account, state.kmonth);
+    const rows = T().movements({ accountId: state.account, from: mes.from, to: mes.to, tipo: state.ktipo, origen: state.korigen, estado: state.kestado, q: state.kq });
+    const entradas = mes.entradas;
+    const salidas = mes.salidas;
+    const cerrado = T().closedPeriods().find((r) => r.bank_account_id === state.account && String(r.fecha_corte) >= mes.to);
     content.innerHTML = `
       <section class="card card-flush">
         <div class="card-head card-head-pad">
-          <div><h3>Kardex bancario</h3><p>Orden cronológico · saldos calculados por el motor contable (no se editan a mano)</p></div>
+          <div><h3>Kardex Bancario</h3><p>Saldo inicial + entradas − salidas = saldo final del mes · saldos calculados por el motor contable</p></div>
           <div class="treasury-toolbar">
-            <button class="btn btn-ghost btn-sm" id="kx-reconcile" ${can('conciliar') ? '' : 'disabled'}>${ui().icon('shield', 14)} Conciliar</button>
+            ${can('editar') ? `<button class="btn btn-ghost btn-sm" id="kx-demo">${ui().icon('plus', 14)} Cargar datos de prueba</button>` : ''}
+            <button class="btn btn-ghost btn-sm" id="kx-reconcile" ${can('conciliar') ? '' : 'disabled'}>${ui().icon('shield', 14)} Conciliar / cerrar mes</button>
             ${can('crear') ? `<button class="btn btn-primary btn-sm" id="kx-new">${ui().icon('plus', 14)} Movimiento</button>` : ''}
           </div>
         </div>
         <div class="treasury-filters">
-          <label class="field"><span>Cuenta bancaria</span><select id="kx-account">${opts(activeAccounts(), 'id', (a) => `${a.alias} · ${a.moneda}`, state.account)}</select></label>
-          <label class="field"><span>Desde</span><input type="date" id="kx-from" value="${esc(state.kfrom)}"></label>
-          <label class="field"><span>Hasta</span><input type="date" id="kx-to" value="${esc(state.kto)}"></label>
+          <label class="field"><span>Banco / Caja</span><select id="kx-account">${opts(activeAccounts(), 'id', (a) => `${a.alias} · ${a.moneda}`, state.account)}</select></label>
+          <label class="field"><span>Mes</span><input type="month" id="kx-month" value="${esc(state.kmonth)}"></label>
           <label class="field"><span>Tipo</span><select id="kx-type"><option value="">Todos</option>${opts(['ENTRADA', 'SALIDA'], (x) => x, (x) => x, state.ktipo)}</select></label>
           <label class="field"><span>Origen</span><select id="kx-origin"><option value="">Todos</option>${opts(['APP_CLIENTE', 'APP_CONDUCTOR', 'MANUAL', 'TRANSFERENCIA_INTERNA', 'AJUSTE', 'REVERSO'], (x) => x, (x) => x, state.korigen)}</select></label>
           <label class="field"><span>Estado</span><select id="kx-status"><option value="">Todos</option>${opts(['CONFIRMADO', 'CONCILIADO', 'BORRADOR', 'ANULADO'], (x) => x, (x) => x, state.kestado)}</select></label>
           <label class="field field-grow"><span>Buscar</span><input id="kx-q" placeholder="Referencia, descripción o tercero" value="${esc(state.kq)}"></label>
         </div>
         <div class="treasury-account-bar">
-          <span>${ui().icon('bank', 15)} <strong>${esc(acc ? acc.alias : 'Sin cuenta')}</strong> · ${acc ? esc(bankName(acc.bank_id)) : '—'}</span>
-          <span>Saldo actual <strong>${acc ? money(acc.saldo_actual, acc.moneda) : '—'}</strong></span>
-          <span>Entradas <strong class="pos">${ui().bs(entradas)}</strong></span>
-          <span>Salidas <strong class="neg">${ui().bs(salidas)}</strong></span>
+          <span>${ui().icon('bank', 15)} <strong>${esc(acc ? acc.alias : 'Sin cuenta')}</strong> · ${acc ? esc(bankName(acc.bank_id)) : '—'}${cerrado ? ' ' + ui().badge('Mes cerrado', 'warning') : ''}</span>
+          <span>Saldo inicial <strong>${money(mes.saldoInicial, mes.moneda)}</strong></span>
+          <span>Entradas <strong class="pos">${money(entradas, mes.moneda)}</strong></span>
+          <span>Salidas <strong class="neg">${money(salidas, mes.moneda)}</strong></span>
+          <span>Saldo final <strong>${money(mes.saldoFinal, mes.moneda)}</strong></span>
         </div>
         <div class="table-wrap">
           <table class="data-table treasury-kardex">
@@ -330,12 +342,24 @@
         </div>
       </section>`;
     const bind = (id, key) => { const el = $('#' + id); if (el) el.addEventListener('change', () => { state[key] = el.value; renderKardex(content, view); }); };
-    bind('kx-account', 'account'); bind('kx-from', 'kfrom'); bind('kx-to', 'kto'); bind('kx-type', 'ktipo');
+    bind('kx-account', 'account'); bind('kx-month', 'kmonth'); bind('kx-type', 'ktipo');
     bind('kx-origin', 'korigen'); bind('kx-status', 'kestado');
     const q = $('#kx-q');
     if (q) q.addEventListener('keydown', (e) => { if (e.key === 'Enter') { state.kq = q.value; renderKardex(content, view); } });
     const nw = $('#kx-new'); if (nw) nw.addEventListener('click', () => openMovementModal('ENTRADA', view));
     const rec = $('#kx-reconcile'); if (rec) rec.addEventListener('click', () => openReconcileModal(state.account, view));
+    const demo = $('#kx-demo');
+    if (demo) demo.addEventListener('click', async () => {
+      const ok = await ui().confirm({ title: 'Cargar datos de prueba', message: 'Se crearán movimientos ficticios en una cuenta VES y una USD para los últimos 3 meses. No afecta cuentas reales que ya tengan movimientos en esas fechas.', confirmText: 'Cargar' });
+      if (!ok) return;
+      try {
+        const n = T().loadDemoData();
+        const test = NS.store.db.bankAccounts.find((a) => a.alias === 'Banco Prueba VES' || a.alias === 'Banco Prueba USD');
+        if (test) { state.account = test.id; state.kmonth = NS.store.today().slice(0, 7); }
+        ui().toast(n ? (n + ' movimiento(s) de prueba creados en «Banco Prueba».') : 'Las cuentas de prueba ya tienen movimientos.', n ? 'success' : 'info');
+        reload(view);
+      } catch (err) { ui().toast(err.message, 'error'); }
+    });
     content.querySelectorAll('[data-movement]').forEach((b) => b.addEventListener('click', () => openMovementDetail(b.dataset.movement, view)));
     content.querySelectorAll('[data-void]').forEach((b) => b.addEventListener('click', () => openVoidModal(b.dataset.void, view)));
   }
@@ -629,12 +653,12 @@
 
   /* ============================== REPORTES ============================== */
   const REPORTS = [
+    { id: 'summary', label: 'Resumen de Tesorería', icon: 'wallet' },
     { id: 'account', label: 'Estado de cuenta / Kardex', icon: 'book' },
     { id: 'position', label: 'Posición consolidada', icon: 'bank' },
     { id: 'availability', label: 'Disponibilidad vs. terceros', icon: 'shield' },
     { id: 'cashflow', label: 'Flujo de caja', icon: 'chart' },
     { id: 'reconciliation', label: 'Conciliación bancaria', icon: 'check' },
-    { id: 'mix', label: 'Mix de métodos de pago', icon: 'wallet' },
     { id: 'cost', label: 'Costo financiero e impositivo', icon: 'percent' },
     { id: 'fx', label: 'Exposición cambiaria', icon: 'refresh' },
     { id: 'settlement', label: 'Liquidación a conductores', icon: 'clock' }
@@ -716,9 +740,26 @@
       const rows = NS.store.db.bankReconciliations.filter((r) => (!from || r.fecha_corte >= from) && (!to || r.fecha_corte <= to)).map((r) => ({ cuenta: accountName(r.bank_account_id), corte: ui().date(r.fecha_corte), libro: r.saldo_libro, banco: r.saldo_estado_cuenta, diferencia: r.diferencia, estado: r.estado, observaciones: r.observaciones || '—' }));
       return { title: 'Reporte de conciliación bancaria', subtitle: ui().date(from) + ' al ' + ui().date(to), columns: [{ key: 'cuenta', label: 'Cuenta' }, { key: 'corte', label: 'Fecha corte' }, { key: 'libro', label: 'Saldo libro', num: true }, { key: 'banco', label: 'Saldo banco', num: true }, { key: 'diferencia', label: 'Diferencia', num: true }, { key: 'estado', label: 'Estado' }, { key: 'observaciones', label: 'Observaciones' }], rows };
     }
-    if (state.report === 'mix') {
-      const rows = T().methodMix(from, to);
-      return { title: 'Mix de métodos de pago', subtitle: ui().date(from) + ' al ' + ui().date(to), columns: [{ key: 'metodo', label: 'Método' }, { key: 'operaciones', label: 'Operaciones', num: true }, { key: 'volumen', label: 'Volumen VES', num: true }, { key: 'pct', label: '% del volumen', num: true }], rows, totals: { volumen: rows.reduce((s, r) => s + r.volumen, 0) } };
+    if (state.report === 'summary') {
+      const rows = T().methodSummary();
+      return {
+        title: 'Resumen de Tesorería',
+        subtitle: 'Histórico completo por método de pago · ' + periodLabel(),
+        columns: [
+          { key: 'metodo', label: 'Método' },
+          { key: 'operaciones', label: 'Operaciones', num: true },
+          { key: 'entradas', label: 'Entradas VES', num: true },
+          { key: 'salidas', label: 'Salidas VES', num: true },
+          { key: 'neto', label: 'Neto VES', num: true }
+        ],
+        rows,
+        totals: {
+          operaciones: rows.reduce((s, r) => s + r.operaciones, 0),
+          entradas: rows.reduce((s, r) => s + r.entradas, 0),
+          salidas: rows.reduce((s, r) => s + r.salidas, 0),
+          neto: rows.reduce((s, r) => s + r.neto, 0)
+        }
+      };
     }
     if (state.report === 'cost') {
       const c = T().costSummary(from, to);
@@ -763,7 +804,8 @@
     { id: 'accounts', label: 'Cuentas bancarias' },
     { id: 'methods', label: 'Métodos de pago' },
     { id: 'concepts', label: 'Conceptos' },
-    { id: 'rates', label: 'Tasas de cambio' }
+    { id: 'rates', label: 'Tasas de cambio' },
+    { id: 'periods', label: 'Períodos cerrados' }
   ];
 
   function renderMaster(content, view) {
@@ -773,7 +815,7 @@
           <div><h3>Mantenimientos de tesorería</h3><p>Borrado lógico: los registros se activan o inactivan, nunca se eliminan si tienen historial</p></div>
           <div class="treasury-toolbar">
             ${NS.supabase.isConfigured() ? `<button class="btn btn-ghost btn-sm" id="tr-push">${ui().icon('cloud', 14)} Publicar catálogos a Supabase</button>` : `<span class="chip chip-navy">Modo local</span>`}
-            <button class="btn btn-primary btn-sm" id="tr-new">${ui().icon('plus', 14)} Nuevo registro</button>
+            ${state.master === 'periods' ? '' : `<button class="btn btn-primary btn-sm" id="tr-new">${ui().icon('plus', 14)} Nuevo registro</button>`}
           </div>
         </div>
         <div class="treasury-subtabs">${MASTER_TABS.map((t) => `<button class="tab ${state.master === t.id ? 'active' : ''}" data-master="${t.id}">${t.label}</button>`).join('')}</div>
@@ -790,7 +832,8 @@
         ui().toast(n + ' registros publicados en Supabase.', 'success');
       } catch (err) { ui().setBusy(btn, false); ui().toast(err.message, 'error'); }
     });
-    $('#tr-new').addEventListener('click', () => openMasterForm(state.master, null, view));
+    const newBtn = $('#tr-new');
+    if (newBtn) newBtn.addEventListener('click', () => openMasterForm(state.master, null, view));
     renderMasterTable($('#master-body'), view);
   }
 
@@ -803,12 +846,28 @@
         `<strong>${esc(b.nombre)}</strong>`, `<span class="mono">${esc(b.codigo_sudeban)}</span>`, esc(b.pais), ui().badge(b.activo ? 'Activo' : 'Inactivo', b.activo ? 'success' : 'danger')
       ].concat([[editBtn('banks', b.id) + toggleBtn('banks', b.id, b.activo)]])));
     } else if (state.master === 'accounts') {
-      content.innerHTML = tableWrap(['Cuenta', 'Banco', 'Moneda / Tipo', 'Saldo actual', 'Cuenta contable', 'Estado'], db.bankAccounts.map((a) => [
+      content.innerHTML = tableWrap(['Cuenta', 'Banco', 'Moneda / Tipo', 'Saldo inicial', 'Saldo actual', 'Cuenta contable', 'Estado'], db.bankAccounts.map((a) => [
         `<strong>${esc(a.alias)}</strong><small class="block mono">${esc(a.numero_cuenta || '—')}</small>`,
         esc(bankName(a.bank_id)), `${ui().badge(a.moneda, 'info')} <small class="block muted">${esc(a.tipo)}</small>`,
-        money(a.saldo_actual, a.moneda), `<span class="mono">${esc(a.cuenta_contable_id || 'Sin asignar')}</span>`,
+        money(a.saldo_inicial, a.moneda), `<strong>${money(a.saldo_actual, a.moneda)}</strong>`,
+        `<span class="mono">${esc(a.cuenta_contable_id || 'Sin asignar')}</span>`,
         ui().badge(a.activo ? 'Activa' : 'Inactiva', a.activo ? 'success' : 'danger')
       ].concat([[editBtn('accounts', a.id) + toggleBtn('accounts', a.id, a.activo)]])));
+    } else if (state.master === 'periods') {
+      const periods = T().closedPeriods();
+      const superAdmin = !!(NS.session && NS.session.isAdmin && NS.session.isAdmin());
+      content.innerHTML = periods.length
+        ? tableWrap(['Cuenta', 'Fecha de corte', 'Saldo libro', 'Saldo banco', 'Diferencia', 'Cerrado por', 'Acción'], periods.map((r) => [
+          `<strong>${esc(accountName(r.bank_account_id))}</strong>`,
+          ui().date(r.fecha_corte),
+          money(r.saldo_libro, (T().account(r.bank_account_id) || {}).moneda),
+          money(r.saldo_estado_cuenta, (T().account(r.bank_account_id) || {}).moneda),
+          money(r.diferencia, (T().account(r.bank_account_id) || {}).moneda),
+          `${esc(r.closed_by || '—')}<small class="block muted">${r.closed_at ? ui().dateTime(r.closed_at) : ''}</small>`,
+          superAdmin ? `<button class="btn btn-ghost btn-sm" data-reopen="${esc(r.id)}">${ui().icon('refresh', 14)} Reabrir</button>` : `<span class="muted">Solo SuperAdmin</span>`
+        ]))
+        : ui().empty('lock', 'Sin períodos cerrados', 'Cierra un mes desde Kardex Bancario → «Conciliar / cerrar mes». Aquí podrás reabrirlo si quedó un movimiento por fuera.');
+      content.querySelectorAll('[data-reopen]').forEach((b) => b.addEventListener('click', () => openReopenModal(b.dataset.reopen, view)));
     } else if (state.master === 'methods') {
       content.innerHTML = tableWrap(['Método', 'Moneda', 'Comisión', 'IGTF', 'Requisitos', 'Estado'], db.paymentMethods.map((m) => [
         `<strong>${esc(m.nombre)}</strong>`, ui().badge(m.moneda_permitida, 'info'), ui().num(m.porcentaje_comision, 2) + '%',
@@ -856,7 +915,36 @@
     return `<div class="table-wrap"><table class="data-table"><thead><tr>${headers.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${headers.length}">${ui().empty('database', 'Sin registros', 'Crea el primer registro con el botón Nuevo.')}</td></tr>`}</tbody></table></div>`;
   }
 
+  /* Reapertura de un mes cerrado (solo SuperAdmin) con motivo y auditoría. */
+  function openReopenModal(reconciliationId, view) {
+    const superAdmin = !!(NS.session && NS.session.isAdmin && NS.session.isAdmin());
+    if (!superAdmin) return ui().toast('Solo el SuperAdmin puede reabrir períodos.', 'warning');
+    const rec = T().closedPeriods().find((r) => r.id === reconciliationId);
+    if (!rec) return ui().toast('No se encontró el cierre seleccionado.', 'warning');
+    const o = ui().modal({
+      title: 'Reabrir período cerrado',
+      subtitle: accountName(rec.bank_account_id) + ' · corte ' + ui().date(rec.fecha_corte),
+      size: 'sm',
+      body: `<form id="reopen-form" class="form-grid form-grid-tight">
+        ${field('Motivo de la reapertura *', '<input name="motivo" required placeholder="Movimiento omitido, ajuste, corrección...">', 'field-full')}
+        <p class="form-note field-full">${ui().icon('alert', 14)} Se reabrirán también los cierres posteriores de esta cuenta. Los movimientos conciliados vuelven a CONFIRMADO y la acción queda registrada en la bitácora con usuario, fecha y motivo.</p>
+      </form>`,
+      footer: `<button class="btn btn-ghost" data-close-modal>Cancelar</button><button class="btn btn-primary" id="reopen-save">${ui().icon('refresh', 15)} Reabrir período</button>`
+    });
+    const f = o.querySelector('#reopen-form');
+    o.querySelector('#reopen-save').addEventListener('click', () => {
+      if (!f.reportValidity()) return;
+      try {
+        const res = T().reopenPeriod(reconciliationId, NS.ui.val(f, 'motivo'));
+        ui().closeModal(o);
+        ui().toast('Período reabierto · ' + res.reopened + ' cierre(s).', 'success');
+        reload(view);
+      } catch (e) { ui().toast(e.message, 'error'); }
+    });
+  }
+
   function openMasterForm(kind, id, view) {
+    if (kind === 'periods') return ui().toast('Los períodos se reabren desde su propia acción.', 'info');
     if (!can('editar')) return ui().toast('Tu rol no puede editar mantenimientos.', 'warning');
     const db = NS.store.db;
     const collections = { banks: 'banks', accounts: 'bankAccounts', methods: 'paymentMethods', concepts: 'treasuryConcepts', rates: 'exchangeRates' };
@@ -866,11 +954,11 @@
     const accountOpts = `<option value="">— Sin asignar (alerta no bloqueante) —</option>` + opts(accounts, 'codigo', (a) => `${a.codigo} · ${a.nombre}`, rec.cuenta_contable_id || '');
     let body = '';
     if (kind === 'banks') {
-      body = field('Nombre *', `<input name="nombre" value="${esc(rec.nombre || '')}" required>`) + field('Código Sudeban *', `<input name="codigo_sudeban" value="${esc(rec.codigo_sudeban || '')}" required placeholder="0102, ZELLE, USDT">`) + field('País', `<input name="pais" value="${esc(rec.pais || 'Venezuela')}">`) + field('Estado', `<select name="activo">${opts([{ v: '1', l: 'Activo' }, { v: '0', l: 'Inactivo' }], 'v', 'l', rec.activo === false ? '0' : '1')}</select>`);
+      body = field('Nombre *', `<input name="nombre" value="${esc(rec.nombre || '')}" required>`) + field('Código Sudeban *', `<input name="codigo_sudeban" value="${esc(rec.codigo_sudeban || '')}" required placeholder="0102, ZELLE, CAJA">`) + field('País', `<input name="pais" value="${esc(rec.pais || 'Venezuela')}">`) + field('Estado', `<select name="activo">${opts([{ v: '1', l: 'Activo' }, { v: '0', l: 'Inactivo' }], 'v', 'l', rec.activo === false ? '0' : '1')}</select>`);
     } else if (kind === 'accounts') {
-      body = field('Alias *', `<input name="alias" value="${esc(rec.alias || '')}" required>`) + field('Banco *', `<select name="bank_id" required>${opts(db.banks, 'id', 'nombre', rec.bank_id || '')}</select>`) + field('Número de cuenta', `<input name="numero_cuenta" value="${esc(rec.numero_cuenta || '')}">`) + field('Titular', `<input name="titular" value="${esc(rec.titular || 'ENVIA Technology C.A.')}">`) + field('RIF / Cédula', `<input name="rif_cedula" value="${esc(rec.rif_cedula || 'J-41000000-0')}">`) + field('Moneda *', `<select name="moneda">${opts(['VES', 'USD', 'USDT'], (x) => x, (x) => x, rec.moneda || 'VES')}</select>`) + field('Tipo *', `<select name="tipo">${opts(['CORRIENTE', 'AHORRO', 'WALLET', 'CAJA'], (x) => x, (x) => x, rec.tipo || 'CORRIENTE')}</select>`) + field('Saldo inicial', `<input type="number" name="saldo_inicial" step="0.01" value="${esc(rec.saldo_inicial == null ? 0 : rec.saldo_inicial)}" ${rec.id ? 'disabled' : ''}>`) + field('Cuenta contable', `<select name="cuenta_contable_id">${accountOpts}</select>`, 'field-full') + field('Visible en la app', `<select name="visible_en_app">${opts([{ v: '1', l: 'Sí' }, { v: '0', l: 'No' }], 'v', 'l', rec.visible_en_app === false ? '0' : '1')}</select>`) + field('Estado', `<select name="activo">${opts([{ v: '1', l: 'Activa' }, { v: '0', l: 'Inactiva' }], 'v', 'l', rec.activo === false ? '0' : '1')}</select>`) + `<p class="form-note field-full">${ui().icon('info', 14)} El saldo inicial no genera asiento automático: regístralo como apertura en Contabilidad. Una vez la cuenta tiene Kardex, el saldo solo lo calcula el motor.</p>`;
+      body = field('Alias *', `<input name="alias" value="${esc(rec.alias || '')}" required>`) + field('Banco *', `<select name="bank_id" required>${opts(db.banks, 'id', 'nombre', rec.bank_id || '')}</select>`) + field('Número de cuenta', `<input name="numero_cuenta" value="${esc(rec.numero_cuenta || '')}">`) + field('Titular', `<input name="titular" value="${esc(rec.titular || 'ENVIA Technology C.A.')}">`) + field('RIF / Cédula', `<input name="rif_cedula" value="${esc(rec.rif_cedula || 'J-41000000-0')}">`) + field('Moneda *', `<select name="moneda">${opts(['VES', 'USD'], (x) => x, (x) => x, rec.moneda || 'VES')}</select>`) + field('Tipo *', `<select name="tipo">${opts(['CORRIENTE', 'AHORRO', 'WALLET', 'CAJA'], (x) => x, (x) => x, rec.tipo || 'CORRIENTE')}</select>`) + field('Saldo inicial', `<input type="number" name="saldo_inicial" step="0.01" value="${esc(rec.saldo_inicial == null ? 0 : rec.saldo_inicial)}" ${rec.id ? 'disabled' : ''}>`) + field('Cuenta contable', `<select name="cuenta_contable_id">${accountOpts}</select>`, 'field-full') + field('Visible en la app', `<select name="visible_en_app">${opts([{ v: '1', l: 'Sí' }, { v: '0', l: 'No' }], 'v', 'l', rec.visible_en_app === false ? '0' : '1')}</select>`) + field('Estado', `<select name="activo">${opts([{ v: '1', l: 'Activa' }, { v: '0', l: 'Inactiva' }], 'v', 'l', rec.activo === false ? '0' : '1')}</select>`) + `<p class="form-note field-full">${ui().icon('info', 14)} El saldo inicial no genera asiento automático: regístralo como apertura en Contabilidad. Una vez la cuenta tiene Kardex, el saldo solo lo calcula el motor.</p>`;
     } else if (kind === 'methods') {
-      body = field('Nombre *', `<input name="nombre" value="${esc(rec.nombre || '')}" required>`) + field('Moneda permitida *', `<select name="moneda_permitida">${opts(['VES', 'USD', 'USDT', 'TODAS'], (x) => x, (x) => x, rec.moneda_permitida || 'VES')}</select>`) + field('Comisión (%)', `<input type="number" name="porcentaje_comision" min="0" step="0.01" value="${esc(rec.porcentaje_comision || 0)}">`) + field('¿Aplica IGTF?', `<select name="aplica_igtf">${opts([{ v: '1', l: 'Sí' }, { v: '0', l: 'No' }], 'v', 'l', rec.aplica_igtf ? '1' : '0')}</select>`) + field('¿Requiere referencia?', `<select name="requiere_referencia">${opts([{ v: '1', l: 'Sí' }, { v: '0', l: 'No' }], 'v', 'l', rec.requiere_referencia ? '1' : '0')}</select>`) + field('¿Requiere comprobante?', `<select name="requiere_capture">${opts([{ v: '1', l: 'Sí' }, { v: '0', l: 'No' }], 'v', 'l', rec.requiere_capture ? '1' : '0')}</select>`) + field('Estado', `<select name="activo">${opts([{ v: '1', l: 'Activo' }, { v: '0', l: 'Inactivo' }], 'v', 'l', rec.activo === false ? '0' : '1')}</select>`);
+      body = field('Nombre *', `<input name="nombre" value="${esc(rec.nombre || '')}" required>`) + field('Moneda permitida *', `<select name="moneda_permitida">${opts(['VES', 'USD', 'TODAS'], (x) => x, (x) => x, rec.moneda_permitida || 'VES')}</select>`) + field('Comisión (%)', `<input type="number" name="porcentaje_comision" min="0" step="0.01" value="${esc(rec.porcentaje_comision || 0)}">`) + field('¿Aplica IGTF?', `<select name="aplica_igtf">${opts([{ v: '1', l: 'Sí' }, { v: '0', l: 'No' }], 'v', 'l', rec.aplica_igtf ? '1' : '0')}</select>`) + field('¿Requiere referencia?', `<select name="requiere_referencia">${opts([{ v: '1', l: 'Sí' }, { v: '0', l: 'No' }], 'v', 'l', rec.requiere_referencia ? '1' : '0')}</select>`) + field('¿Requiere comprobante?', `<select name="requiere_capture">${opts([{ v: '1', l: 'Sí' }, { v: '0', l: 'No' }], 'v', 'l', rec.requiere_capture ? '1' : '0')}</select>`) + field('Estado', `<select name="activo">${opts([{ v: '1', l: 'Activo' }, { v: '0', l: 'Inactivo' }], 'v', 'l', rec.activo === false ? '0' : '1')}</select>`);
     } else if (kind === 'concepts') {
       body = field('Código *', `<input name="codigo" value="${esc(rec.codigo || '')}" required placeholder="COBRO_APP_CLIENTE">`) + field('Nombre *', `<input name="nombre" value="${esc(rec.nombre || '')}" required>`) + field('Tipo *', `<select name="tipo">${opts(['ENTRADA', 'SALIDA', 'AMBOS'], (x) => x, (x) => x, rec.tipo || 'ENTRADA')}</select>`) + field('Categoría de flujo *', `<select name="categoria_flujo">${opts(['OPERATIVO', 'INVERSION', 'FINANCIAMIENTO'], (x) => x, (x) => x, rec.categoria_flujo || 'OPERATIVO')}</select>`) + field('Cuenta contable', `<select name="cuenta_contable_id">${accountOpts}</select>`, 'field-full') + field('¿Requiere aprobación?', `<select name="requiere_aprobacion">${opts([{ v: '1', l: 'Sí' }, { v: '0', l: 'No' }], 'v', 'l', rec.requiere_aprobacion ? '1' : '0')}</select>`) + field('Estado', `<select name="activo">${opts([{ v: '1', l: 'Activo' }, { v: '0', l: 'Inactivo' }], 'v', 'l', rec.activo === false ? '0' : '1')}</select>`);
     } else {

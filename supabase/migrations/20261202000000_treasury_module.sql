@@ -30,7 +30,7 @@
 -- ----------------------------------------------------------------------------
 insert into public.chart_of_accounts (codigo, id, nombre, nivel, naturaleza, moneda, estado)
 values
-  ('1.1.1.05', 'cta_1_1_1_05', 'Banco Binance · Wallet USDT',      'Cuenta de Movimiento', 'Deudora',   'USD', 'Activa'),
+  ('1.1.1.05', 'cta_1_1_1_05', 'Banco / Billetera USD',      'Cuenta de Movimiento', 'Deudora',   'USD', 'Activa'),
   ('1.1.1.06', 'cta_1_1_1_06', 'Caja Efectivo USD',                'Cuenta de Movimiento', 'Deudora',   'USD', 'Activa'),
   ('1.1.1.07', 'cta_1_1_1_07', 'Banco Banesco · Cta. Corriente VES','Cuenta de Movimiento', 'Deudora',   'VES', 'Activa'),
   ('4.2.1.04', 'cta_4_2_1_04', 'Diferencial Cambiario (Ganancia)', 'Cuenta de Movimiento', 'Acreedora', 'VES', 'Activa'),
@@ -75,7 +75,7 @@ create table if not exists public.payment_methods (
   id                   text primary key,
   nombre               text not null unique,
   moneda_permitida     text not null default 'VES'
-                         check (moneda_permitida in ('VES','USD','USDT','TODAS')),
+                         check (moneda_permitida in ('VES','USD','TODAS')),
   requiere_referencia  boolean not null default true,
   requiere_capture     boolean not null default false,
   porcentaje_comision  numeric(6,3) not null default 0 check (porcentaje_comision >= 0),
@@ -108,7 +108,7 @@ create table if not exists public.bank_accounts (
   numero_cuenta      text,
   titular            text,
   rif_cedula         text,
-  moneda             text not null default 'VES' check (moneda in ('VES','USD','USDT')),
+  moneda             text not null default 'VES' check (moneda in ('VES','USD')),
   tipo               text not null default 'CORRIENTE'
                        check (tipo in ('CORRIENTE','AHORRO','WALLET','CAJA')),
   saldo_inicial      numeric(16,2) not null default 0,
@@ -154,7 +154,7 @@ create table if not exists public.bank_movements (
   tercero_id             text,
   descripcion            text,
   monto_original         numeric(16,2) not null check (monto_original > 0),
-  moneda                 text not null default 'VES' check (moneda in ('VES','USD','USDT')),
+  moneda                 text not null default 'VES' check (moneda in ('VES','USD')),
   tasa_bcv_aplicada      numeric(14,4) not null check (tasa_bcv_aplicada > 0),
   monto_equivalente_usd  numeric(16,2) not null default 0,
   monto_equivalente_ves  numeric(16,2) not null default 0,
@@ -242,7 +242,7 @@ create table if not exists public.treasury_app_queue (
   referencia          text,
   comprobante_url     text,
   monto               numeric(16,2) not null check (monto > 0),
-  moneda              text not null default 'VES' check (moneda in ('VES','USD','USDT')),
+  moneda              text not null default 'VES' check (moneda in ('VES','USD')),
   tasa_bcv            numeric(14,4) not null default 0,
   estado              text not null default 'PENDIENTE'
                         check (estado in ('PENDIENTE','APROBADO','RECHAZADO')),
@@ -323,7 +323,6 @@ insert into public.banks (id, codigo_sudeban, nombre, pais) values
   ('00000000-0000-0000-0000-000000000172', '0172', 'Bancamiga', 'Venezuela'),
   ('00000000-0000-0000-0000-000000000191', '0191', 'Banco Nacional de Crédito', 'Venezuela'),
   ('00000000-0000-0000-0000-000000009001', 'ZELLE', 'Zelle', 'Estados Unidos'),
-  ('00000000-0000-0000-0000-000000009002', 'USDT', 'Binance / USDT', 'Global'),
   ('00000000-0000-0000-0000-000000009003', 'CAJA', 'Caja Efectivo', 'Venezuela')
 on conflict do nothing;
 
@@ -333,7 +332,6 @@ values
   ('20000000-0000-0000-0000-000000000001', 'Pago Móvil', 'VES', true, false, 0, false),
   ('20000000-0000-0000-0000-000000000002', 'Transferencia', 'TODAS', true, true, 0, false),
   ('20000000-0000-0000-0000-000000000003', 'Zelle', 'USD', true, true, 0.5, false),
-  ('20000000-0000-0000-0000-000000000004', 'Binance Pay', 'USDT', true, true, 0.2, false),
   ('20000000-0000-0000-0000-000000000005', 'Efectivo USD', 'USD', false, false, 0, true),
   ('20000000-0000-0000-0000-000000000006', 'Efectivo VES', 'VES', false, false, 0, false),
   ('20000000-0000-0000-0000-000000000007', 'Punto de Venta', 'VES', true, false, 1.5, false)
@@ -363,7 +361,6 @@ values
   ('40000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000134', 'Banesco USD', '0134-0000-00-0000000001', 'ENVIA Technology C.A.', 'J-41000000-0', 'USD', 'CORRIENTE', 2400, 2400, '1.1.1.03', true),
   ('40000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000009003', 'Caja Efectivo VES', 'CAJA-VES', 'ENVIA Technology C.A.', 'J-41000000-0', 'VES', 'CAJA', 45000, 45000, '1.1.1.01', true),
   ('40000000-0000-0000-0000-000000000004', '00000000-0000-0000-0000-000000000134', 'Banesco VES', '0134-0000-00-0000000002', 'ENVIA Technology C.A.', 'J-41000000-0', 'VES', 'CORRIENTE', 95000, 95000, '1.1.1.07', true),
-  ('40000000-0000-0000-0000-000000000005', '00000000-0000-0000-0000-000000009002', 'Binance USDT', 'USDT-WALLET-001', 'ENVIA Technology C.A.', 'J-41000000-0', 'USDT', 'WALLET', 1200, 1200, '1.1.1.05', true),
   ('40000000-0000-0000-0000-000000000006', '00000000-0000-0000-0000-000000009003', 'Caja Efectivo USD', 'CAJA-USD', 'ENVIA Technology C.A.', 'J-41000000-0', 'USD', 'CAJA', 800, 800, '1.1.1.06', true)
 on conflict do nothing;
 

@@ -22,9 +22,9 @@
   const uid = (p) => NS.store.uid(p || 'trs');
   const user = () => (NS.store.getCurrentUser() || { usuario: 'sistema', nombre: 'Sistema' });
 
+  // Solo VES y USD: la operación no admite criptomonedas (sin Binance/USDT).
   const U = {
     ZELLE: '00000000-0000-0000-0000-000000009001',
-    USDT: '00000000-0000-0000-0000-000000009002',
     CAJA: '00000000-0000-0000-0000-000000009003'
   };
   const BANKS = [
@@ -35,14 +35,12 @@
     ['00000000-0000-0000-0000-000000000172', '0172', 'Bancamiga', 'Venezuela'],
     ['00000000-0000-0000-0000-000000000191', '0191', 'Banco Nacional de Crédito', 'Venezuela'],
     [U.ZELLE, 'ZELLE', 'Zelle', 'Estados Unidos'],
-    [U.USDT, 'USDT', 'Binance / USDT', 'Global'],
     [U.CAJA, 'CAJA', 'Caja Efectivo', 'Venezuela']
   ];
   const METHODS = [
     ['20000000-0000-0000-0000-000000000001', 'Pago Móvil', 'VES', true, false, 0, false],
     ['20000000-0000-0000-0000-000000000002', 'Transferencia', 'TODAS', true, true, 0, false],
     ['20000000-0000-0000-0000-000000000003', 'Zelle', 'USD', true, true, 0.5, false],
-    ['20000000-0000-0000-0000-000000000004', 'Binance Pay', 'USDT', true, true, 0.2, false],
     ['20000000-0000-0000-0000-000000000005', 'Efectivo USD', 'USD', false, false, 0, true],
     ['20000000-0000-0000-0000-000000000006', 'Efectivo VES', 'VES', false, false, 0, false],
     ['20000000-0000-0000-0000-000000000007', 'Punto de Venta', 'VES', true, false, 1.5, false]
@@ -65,7 +63,6 @@
     ['40000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000134', 'Banesco USD', '0134-0000-00-0000000001', 'ENVIA Technology C.A.', 'J-41000000-0', 'USD', 'CORRIENTE', 2400, '1.1.1.03'],
     ['40000000-0000-0000-0000-000000000003', U.CAJA, 'Caja Efectivo VES', 'CAJA-VES', 'ENVIA Technology C.A.', 'J-41000000-0', 'VES', 'CAJA', 45000, '1.1.1.01'],
     ['40000000-0000-0000-0000-000000000004', '00000000-0000-0000-0000-000000000134', 'Banesco VES', '0134-0000-00-0000000002', 'ENVIA Technology C.A.', 'J-41000000-0', 'VES', 'CORRIENTE', 95000, '1.1.1.07'],
-    ['40000000-0000-0000-0000-000000000005', U.USDT, 'Binance USDT', 'USDT-WALLET-001', 'ENVIA Technology C.A.', 'J-41000000-0', 'USDT', 'WALLET', 1200, '1.1.1.05'],
     ['40000000-0000-0000-0000-000000000006', U.CAJA, 'Caja Efectivo USD', 'CAJA-USD', 'ENVIA Technology C.A.', 'J-41000000-0', 'USD', 'CAJA', 800, '1.1.1.06']
   ];
   const DEMO_MOVES = [
@@ -75,8 +72,7 @@
     ['40000000-0000-0000-0000-000000000002', 2, 'SALIDA', 'APP_CONDUCTOR', 'LIQUIDACION_CONDUCTOR', 'ZL-902455', 'Liquidación semanal conductor', 120, 'USD', 'CONDUCTOR', 'V-16874321'],
     ['40000000-0000-0000-0000-000000000003', 1, 'SALIDA', 'MANUAL', 'GASTO_OPERATIVO', 'CJ-000031', 'Combustible y mantenimiento', 800, 'VES', 'INTERNO', ''],
     ['40000000-0000-0000-0000-000000000004', 4, 'ENTRADA', 'APP_CLIENTE', 'COBRO_APP_CLIENTE', 'PM-771988', 'Cobro Pago Móvil clientes', 25000, 'VES', 'CLIENTE', 'V-15876543'],
-    ['40000000-0000-0000-0000-000000000005', 6, 'ENTRADA', 'APP_CLIENTE', 'COBRO_APP_CLIENTE', 'BN-552810', 'Recaudación Binance Pay', 500, 'USDT', 'CLIENTE', 'V-23987654'],
-    ['40000000-0000-0000-0000-000000000006', 2, 'SALIDA', 'MANUAL', 'COMISION_BANCARIA', 'CJ-USD-014', 'Comisión cambiaria caja USD', 60, 'USD', 'INTERNO', '']
+    ['40000000-0000-0000-0000-000000000006', 2, 'SALIDA', 'MANUAL', 'COMISION_BANCARIA', 'CJ-USD-014', 'Comisión bancaria caja USD', 60, 'USD', 'INTERNO', '']
   ];
 
   function db() { return NS.store.db; }
@@ -84,10 +80,89 @@
   function persist() { NS.store.save(); }
   function clone(v) { return JSON.parse(JSON.stringify(v)); }
 
+  /* --------------------- Reparación de textos (mojibake) -------------------- */
+  // Datos guardados antes de corregir la codificación pueden contener
+  // secuencias como "Pago MÃ³vil" en lugar de "Pago Móvil". Se reparan al
+  // arrancar para que también sanen las descripciones de los asientos.
+  function fixText(value) {
+    let s = String(value == null ? '' : value);
+    for (let i = 0; i < 4; i++) {
+      const before = s;
+      s = s.replace(/\u00C2([\u00A0-\u00BF])/g, '$1');
+      s = s.replace(/\u00C3([\u0080-\u00BF])/g, (m, c) => String.fromCharCode(0xC0 + (c.charCodeAt(0) & 0x3F)));
+      if (s === before) break;
+    }
+    // Correcciones puntuales que el patrón genérico no cubre.
+    s = s.replace(/Pago M[\u00B3\u00BA]vil/gi, 'Pago Móvil')
+      .replace(/M[\u00B3]vil/g, 'Móvil')
+      .replace(/\u00C2/g, '');
+    return s;
+  }
+
+  function repairDeep(node, seen) {
+    if (node == null) return node;
+    if (typeof node === 'string') return fixText(node);
+    if (typeof node !== 'object') return node;
+    if (seen.has(node)) return node;
+    seen.add(node);
+    if (Array.isArray(node)) { node.forEach((v, i) => { node[i] = repairDeep(v, seen); }); return node; }
+    Object.keys(node).forEach((k) => { node[k] = repairDeep(node[k], seen); });
+    return node;
+  }
+
+  function isCrypto(value) { return /USDT|BINANCE|CRIPTO|CRYPTO/i.test(String(value || '')); }
+
+  /* Elimina cualquier rastro de criptomonedas (Binance/USDT) del catálogo y
+     del Kardex, y repara textos con codificación dañada. Idempotente. */
+  function sanitizeLegacy(d) {
+    let changed = false;
+    const version = 2;
+
+    const cryptoAccountIds = (d.bankAccounts || [])
+      .filter((a) => isCrypto(a.alias) || isCrypto(a.moneda) || isCrypto((bankOf(d, a.bank_id) || {}).nombre) || isCrypto((bankOf(d, a.bank_id) || {}).codigo_sudeban))
+      .map((a) => a.id);
+    if (cryptoAccountIds.length) {
+      d.bankMovements = (d.bankMovements || []).filter((m) => cryptoAccountIds.indexOf(m.bank_account_id) === -1);
+      d.treasuryQueue = (d.treasuryQueue || []).filter((q) => cryptoAccountIds.indexOf(q.bank_account_id) === -1);
+      d.bankReconciliations = (d.bankReconciliations || []).filter((r) => cryptoAccountIds.indexOf(r.bank_account_id) === -1);
+      d.bankAccounts = (d.bankAccounts || []).filter((a) => cryptoAccountIds.indexOf(a.id) === -1);
+      changed = true;
+    }
+    const beforeMethods = (d.paymentMethods || []).length;
+    d.paymentMethods = (d.paymentMethods || []).filter((m) => !isCrypto(m.nombre) && !isCrypto(m.moneda_permitida));
+    if ((d.paymentMethods || []).length !== beforeMethods) changed = true;
+
+    const beforeBanks = (d.banks || []).length;
+    d.banks = (d.banks || []).filter((b) => !isCrypto(b.nombre) && !isCrypto(b.codigo_sudeban));
+    if ((d.banks || []).length !== beforeBanks) changed = true;
+
+    // La moneda permitida solo puede ser VES, USD o TODAS.
+    (d.paymentMethods || []).forEach((m) => {
+      const cur = String(m.moneda_permitida || '').toUpperCase();
+      if (!['VES', 'USD', 'TODAS'].includes(cur)) { m.moneda_permitida = 'VES'; changed = true; }
+    });
+
+    // El plan de cuentas puede conservar nombres con cripto de versiones previas.
+    (d.accounts || []).forEach((a) => {
+      if (/binance|usdt/i.test(String(a.nombre || ''))) {
+        a.nombre = 'Banco / Billetera USD';
+        changed = true;
+      }
+    });
+
+    repairDeep(d, new Set());
+    d.meta = d.meta || {};
+    d.meta.treasurySanitize = version;
+    // Se persiste para que los textos reparados queden guardados.
+    return true;
+  }
+
+  function bankOf(d, id) { return (d.banks || []).find((b) => b.id === id); }
+
   function ensureSeed() {
     const d = db();
     ['banks', 'bankAccounts', 'paymentMethods', 'treasuryConcepts', 'exchangeRates', 'bankMovements', 'treasuryQueue', 'bankReconciliations', 'treasuryAuditLogs'].forEach(arr);
-    let changed = false;
+    let changed = sanitizeLegacy(d);
     if (!d.banks.length) {
       BANKS.forEach(([id, codigo, nombre, pais]) => d.banks.push({ id, codigo_sudeban: codigo, nombre, pais, activo: true, created_at: stamp(), updated_at: stamp() }));
       changed = true;
@@ -174,7 +249,8 @@
     return arr('bankReconciliations').some((r) => r.bank_account_id === accountId && r.estado === 'CERRADA' && String(r.fecha_corte) >= String(fecha));
   }
 
-  function normalizeCurrency(c) { return String(c || 'VES').toUpperCase() === 'USDT' ? 'USDT' : String(c || 'VES').toUpperCase(); }
+  // Solo se admiten VES y USD; cualquier otro valor cae a VES.
+  function normalizeCurrency(c) { return String(c || 'VES').toUpperCase() === 'USD' ? 'USD' : 'VES'; }
 
   function convert(amount, from, to, rate) {
     const a = Number(amount) || 0;
@@ -373,6 +449,8 @@
     if (Array.isArray(banks) && banks.length) db().banks = banks;
     if (Array.isArray(methods) && methods.length) db().paymentMethods = methods;
     if (Array.isArray(concepts) && concepts.length) db().treasuryConcepts = concepts;
+    // La nube puede conservar catálogos antiguos: se vuelve a sanear.
+    sanitizeLegacy(db());
     persist();
   }
 
@@ -714,9 +792,12 @@
   function summary() {
     const rate = rateFor(today());
     const accounts = arr('bankAccounts').filter((a) => a.activo && a.visible_en_app);
-    const byCurrency = { VES: 0, USD: 0, USDT: 0 };
-    accounts.forEach((a) => { byCurrency[a.moneda] = round((byCurrency[a.moneda] || 0) + (Number(a.saldo_actual) || 0), 2); });
-    const totalVes = round(byCurrency.VES + (byCurrency.USD + byCurrency.USDT) * rate, 2);
+    const byCurrency = { VES: 0, USD: 0 };
+    accounts.forEach((a) => {
+      const cur = normalizeCurrency(a.moneda);
+      byCurrency[cur] = round((byCurrency[cur] || 0) + (Number(a.saldo_actual) || 0), 2);
+    });
+    const totalVes = round(byCurrency.VES + byCurrency.USD * rate, 2);
     const clientLiability = (db().clients || []).reduce((s, c) => s + (Number(c.saldo_wallet_usd) || 0) * rate + (Number(c.saldo_wallet_ves) || 0), 0);
     const driverLiability = (db().drivers || []).reduce((s, d) => s + (Number(d.saldo_por_liquidar_usd) || 0) * rate, 0);
     const thirdParty = round(clientLiability + driverLiability, 2);
@@ -940,6 +1021,157 @@
     return newQueueItem(item);
   }
 
+  /* ------------------------- Períodos mensuales ---------------------------- */
+  function monthRange(month) {
+    const m = String(month || today().slice(0, 7));
+    const [y, mo] = m.split('-').map(Number);
+    const last = new Date(y, mo, 0).getDate();
+    return { month: m, from: m + '-01', to: m + '-' + String(last).padStart(2, '0') };
+  }
+
+  function lastMonths(count) {
+    const out = [];
+    for (let i = count - 1; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(1);
+      d.setMonth(d.getMonth() - i);
+      out.push(d.toISOString().slice(0, 7));
+    }
+    return out;
+  }
+
+  /* Saldo inicial del mes, entradas, salidas y saldo final de una cuenta.
+     Los importes se toman de la variación de saldo de cada movimiento para
+     respetar la moneda de la cuenta aunque el movimiento se capture en otra. */
+  function accountMonth(accountId, month) {
+    const acc = account(accountId);
+    if (!acc) return null;
+    const r = monthRange(month);
+    const base = round(Number(acc.saldo_inicial) || 0, 2);
+    const confirmados = arr('bankMovements').filter((m) => m.bank_account_id === accountId && ['CONFIRMADO', 'CONCILIADO'].includes(m.estado));
+    const delta = (m) => round((Number(m.saldo_posterior) || 0) - (Number(m.saldo_anterior) || 0), 2);
+    const anteriores = confirmados.filter((m) => m.fecha_operacion < r.from);
+    const saldoInicial = round(base + anteriores.reduce((s, m) => s + delta(m), 0), 2);
+    const rows = confirmados.filter((m) => m.fecha_operacion >= r.from && m.fecha_operacion <= r.to)
+      .sort((a, b) => (a.fecha_operacion + a.created_at).localeCompare(b.fecha_operacion + b.created_at));
+    const entradas = rows.filter((m) => m.tipo === 'ENTRADA').reduce((s, m) => s + Math.abs(delta(m)), 0);
+    const salidas = rows.filter((m) => m.tipo === 'SALIDA').reduce((s, m) => s + Math.abs(delta(m)), 0);
+    return {
+      accountId, month: r.month, from: r.from, to: r.to, moneda: acc.moneda,
+      saldoInicial, entradas: round(entradas, 2), salidas: round(salidas, 2),
+      saldoFinal: round(saldoInicial + entradas - salidas, 2), rows
+    };
+  }
+
+  /* Carga datos ficticios para una cuenta VES y una USD durante los últimos
+     tres meses, para poder probar el Kardex mensual. */
+  function loadDemoData() {
+    // Se usan cuentas dedicadas de prueba: las cuentas reales tienen la regla
+    // de fechas secuenciales y no admiten movimientos retroactivos.
+    const specs = [
+      { alias: 'Banco Prueba VES', bank: '00000000-0000-0000-0000-000000000134', moneda: 'VES', saldo: 120000, cta: '1.1.1.07' },
+      { alias: 'Banco Prueba USD', bank: '00000000-0000-0000-0000-000000000134', moneda: 'USD', saldo: 2500, cta: '1.1.1.03' }
+    ];
+    const months = lastMonths(3);
+    const inConcept = conceptId('COBRO_APP_CLIENTE');
+    const outConcept = conceptId('GASTO_OPERATIVO');
+    let created = 0;
+    specs.forEach((spec) => {
+      let acc = arr('bankAccounts').find((a) => a.alias === spec.alias);
+      if (!acc) {
+        acc = {
+          id: uid('acc'), bank_id: spec.bank, alias: spec.alias,
+          numero_cuenta: 'PRUEBA-' + spec.moneda, titular: 'ENVIA Technology C.A.',
+          rif_cedula: 'J-41000000-0', moneda: spec.moneda, tipo: 'CORRIENTE',
+          saldo_inicial: spec.saldo, saldo_actual: spec.saldo, cuenta_contable_id: spec.cta,
+          visible_en_app: true, activo: true, created_at: stamp(), updated_at: stamp()
+        };
+        arr('bankAccounts').push(acc);
+        audit('bank_accounts', acc.id, 'crear', null, clone(acc));
+      }
+      if (arr('bankMovements').some((m) => m.bank_account_id === acc.id)) return;
+      let seq = 0;
+      months.forEach((mo) => {
+        [3, 12, 20, 27].forEach((day) => {
+          const date = mo + '-' + String(day).padStart(2, '0');
+          if (date > today()) return;
+          const isIn = seq % 3 !== 2;
+          const monto = spec.moneda === 'VES'
+            ? round((isIn ? 9000 : 3000) + Math.random() * 5000, 2)
+            : round((isIn ? 180 : 50) + Math.random() * 80, 2);
+          try {
+            registerLocal({
+              bank_account_id: acc.id, fecha_operacion: date,
+              referencia: 'DEMO-' + spec.moneda + '-' + mo.replace('-', '') + '-' + (seq + 1),
+              tipo: isIn ? 'ENTRADA' : 'SALIDA', origen: 'MANUAL',
+              concept_id: isIn ? inConcept : outConcept,
+              payment_method_id: spec.moneda === 'USD' ? methodId('Zelle') : methodId('Pago Móvil'),
+              tercero_tipo: 'INTERNO', tercero_id: '',
+              descripcion: isIn ? 'Dato de prueba · cobro de servicio' : 'Dato de prueba · gasto operativo',
+              monto_original: monto, moneda: spec.moneda, estado: 'CONFIRMADO'
+            });
+            created += 1;
+          } catch (e) { /* fecha fuera de orden o período cerrado: se omite */ }
+          seq += 1;
+        });
+      });
+    });
+    persist();
+    return created;
+  }
+
+  /* ----------------------- Reapertura de períodos -------------------------- */
+  function closedPeriods() {
+    return arr('bankReconciliations')
+      .filter((r) => r.estado === 'CERRADA')
+      .sort((a, b) => String(b.fecha_corte).localeCompare(String(a.fecha_corte)));
+  }
+
+  /* Reabre un período cerrado y, en cascada, todos los cierres posteriores de
+     la misma cuenta: sin eso el bloqueo seguiría activo por el cierre más
+     reciente. Deja auditoría de quién reabrió, cuándo y por qué. */
+  function reopenPeriod(reconciliationId, motivo) {
+    const rec = arr('bankReconciliations').find((r) => r.id === reconciliationId);
+    if (!rec) throw new Error('No se encontró el cierre de período.');
+    if (rec.estado !== 'CERRADA') throw new Error('Ese período ya está abierto.');
+    const affected = arr('bankReconciliations')
+      .filter((r) => r.bank_account_id === rec.bank_account_id && r.estado === 'CERRADA' && String(r.fecha_corte) >= String(rec.fecha_corte));
+    const ids = affected.map((r) => r.id);
+    affected.forEach((r) => {
+      r.estado = 'REABIERTA';
+      r.reopened_by = user().usuario;
+      r.reopened_at = stamp();
+      r.reopen_reason = String(motivo || '').trim();
+    });
+    arr('bankMovements').forEach((m) => {
+      if (ids.indexOf(m.reconciliation_id) !== -1 && m.estado === 'CONCILIADO') {
+        m.estado = 'CONFIRMADO';
+        m.reconciliation_id = '';
+      }
+    });
+    affected.forEach((r) => audit('bank_reconciliations', r.id, 'reabrir', { estado: 'CERRADA' }, { estado: 'REABIERTA', motivo: r.reopen_reason }));
+    const acc = account(rec.bank_account_id) || {};
+    NS.store.addAuditLog('reabrir', 'treasury', 'Reapertura de período ' + (acc.alias || '') + ' al ' + rec.fecha_corte + ' · ' + affected.length + ' cierre(s) reabiertos', rec.id);
+    persist();
+    return { reopened: affected.length, periods: affected.map((r) => r.fecha_corte) };
+  }
+
+  /* Resumen completo por método de pago (sin ventana de 30 días). */
+  function methodSummary() {
+    const rows = arr('bankMovements').filter((m) => m.estado !== 'ANULADO');
+    const map = {};
+    rows.forEach((m) => {
+      const name = (method(m.payment_method_id) || {}).nombre || 'Otro';
+      if (!map[name]) map[name] = { metodo: name, operaciones: 0, entradas: 0, salidas: 0 };
+      map[name].operaciones += 1;
+      const ves = Number(m.monto_equivalente_ves) || 0;
+      if (m.tipo === 'ENTRADA') map[name].entradas += ves; else map[name].salidas += ves;
+    });
+    return Object.values(map)
+      .map((x) => ({ ...x, entradas: round(x.entradas, 2), salidas: round(x.salidas, 2), neto: round(x.entradas - x.salidas, 2) }))
+      .sort((a, b) => (b.entradas + b.salidas) - (a.entradas + a.salidas));
+  }
+
   ensureSeed();
   // Intento silencioso de refrescar la caché cuando Supabase ya está operativo.
   setTimeout(() => { remoteReady().then((ok) => { if (ok) pullRemote().catch(() => {}); }); }, 1500);
@@ -949,7 +1181,9 @@
     ensureSeed,
     bank, account, method, concept,
     rateFor, convert, normalizeCurrency,
-    summary, movements, confirmed, cashflow, methodMix, costSummary, fxExposure, settlementStats, position,
+    summary, movements, confirmed, cashflow, methodMix, methodSummary, costSummary, fxExposure, settlementStats, position,
+    monthRange, lastMonths, accountMonth, loadDemoData,
+    closedPeriods, reopenPeriod,
     registerMovement, transfer, reverse,
     processQueue, processQueueLocal, newQueueItem, simulateQueue,
     reconcile,

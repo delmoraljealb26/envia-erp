@@ -64,8 +64,8 @@
       knowledge: 'Cuentas por Pagar: gestiona proveedores, facturas de compra, retenciones de IVA/ISLR, pagos y antigüedad de saldos. Al registrar una factura se calculan retenciones y se genera el asiento de compra. Los pagos actualizan el saldo pendiente y dejan trazabilidad.'
     },
     treasury: {
-      label: 'Tesorería y Bancos', keywords: ['tesoreria', 'tesorería', 'banco', 'bancos', 'kardex', 'conciliacion', 'conciliación', 'transferencia', 'zelle', 'usdt', 'caja', 'bandeja de apps', 'flujo de caja', 'disponibilidad'],
-      knowledge: 'Tesorería y Bancos: controla cuentas en VES, USD y USDT, caja y wallets. El Kardex es inmutable: los movimientos no se editan ni se eliminan; toda corrección se hace con anulación y reverso espejo. Los saldos solo los calcula el motor (PostgreSQL o motor local), nunca se escriben a mano. Cada movimiento confirmado genera su asiento contable automático y congela la tasa BCV aplicada. La bandeja de apps concentra pagos de clientes, comisiones en efectivo y retiros/liquidaciones de conductores; al aprobar se ingresa al Kardex. Las conciliaciones cierran períodos y bloquean fechas anteriores al corte. La disponibilidad neta real resta los fondos de terceros (wallets de clientes y saldos por liquidar de conductores) del saldo total de bancos.'
+      label: 'Tesorería y Bancos', keywords: ['tesoreria', 'tesorería', 'banco', 'bancos', 'kardex', 'conciliacion', 'conciliación', 'transferencia', 'zelle', 'caja', 'bandeja de apps', 'flujo de caja', 'disponibilidad'],
+      knowledge: 'Tesorería y Bancos: controla cuentas en VES y USD, caja y billeteras (no se opera con criptomonedas). El Kardex Bancario es inmutable: los movimientos no se editan ni se eliminan; toda corrección se hace con anulación y reverso espejo. Los saldos solo los calcula el motor (PostgreSQL o motor local), nunca se escriben a mano; cada cuenta parte de un saldo inicial y el saldo final del mes es saldo inicial más entradas menos salidas. Cada movimiento confirmado genera su asiento contable automático y congela la tasa BCV aplicada. La bandeja de apps concentra pagos de clientes, comisiones en efectivo y retiros/liquidaciones de conductores; al aprobar se ingresa al Kardex. Las conciliaciones cierran períodos y bloquean fechas anteriores al corte; el SuperAdmin puede reabrir un mes cerrado en cascada, dejando auditoría. La disponibilidad neta real resta los fondos de terceros (wallets de clientes y saldos por liquidar de conductores) del saldo total de bancos.'
     },
     audit: {
       label: 'Bitácora de Auditoría', keywords: ['auditoria', 'auditoría', 'bitacora', 'bitácora', 'quien modifico', 'quién modificó'],
@@ -571,13 +571,12 @@
     const guard = accessGuard(prompt);
     if (!guard.allowed) throw chatError(guard.message, 'FORBIDDEN');
 
-    // El proxy del servidor tiene prioridad: mantiene la clave fuera del
-    // navegador y es la vía configurada en producción.
-    if (await proxyAvailable()) return enviarPorProxy(prompt);
-
     const cfg = getConfig();
+    // La clave guardada en este navegador (igual que la config de Supabase)
+    // tiene prioridad; si no existe, se usa el proxy del servidor.
     if (!cfg.apiKey) {
-      throw chatError('Para usar el Asistente ENVIA primero configura la API Key de Google Gemini en Configuración → Asistente ChatBot.', 'NO_API_KEY');
+      if (await proxyAvailable()) return enviarPorProxy(prompt);
+      throw chatError('Para usar el Asistente ENVIA configura la API Key de Google Gemini en Configuración → Asistente ChatBot.', 'NO_API_KEY');
     }
 
     const payload = {
@@ -931,9 +930,10 @@
   function syncStatus() {
     if (!el || !el.status) return;
     const cfg = getConfig();
+    const localReady = !!cfg.apiKey;
     const serverReady = proxyState === true;
-    const ready = serverReady || !!cfg.apiKey;
-    const status = serverReady ? 'Gemini · servidor' : (cfg.apiKey ? ('Gemini · ' + cfg.model) : 'Gemini · sin configurar');
+    const ready = localReady || serverReady;
+    const status = localReady ? ('Gemini · ' + cfg.model) : (serverReady ? 'Gemini · servidor' : 'Gemini · sin configurar');
     el.status.textContent = status;
     if (el.dot) el.dot.classList.toggle('is-configured', ready);
     const launcherLabel = widget && widget.querySelector('.envia-chat-launcher-label small');
