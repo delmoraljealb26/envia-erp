@@ -64,11 +64,11 @@ roles y permisos granulares.
 ## Asistente Inteligente ENVIA (v1.14.0)
 
 - **Lanzador flotante** en la esquina inferior derecha, visible solo con sesión
-  activa: círculo con **icono de moto de reparto** (sin texto). Al abrir la
-  ventana de cristal aparece un **motorizado uniformado de pie** con el estilo
-  del personaje del login, junto con el historial y cuatro preguntas rápidas que
-  se envían al pulsarlas. Los avisos del sistema se muestran **arriba a la
-  derecha** para no tapar el lanzador.
+  activa: círculo con la **“V” del logotipo** y su flecha naranja (sin texto).
+  Al abrir la ventana de cristal aparece un **motorizado uniformado de pie** con
+  el estilo del personaje del login, junto con el historial y cuatro preguntas
+  rápidas que se envían al pulsarlas. Los avisos del sistema se muestran **arriba
+  a la derecha** para no tapar el lanzador.
 - **Google Gemini** con `system_instruction` corporativo: solo responde sobre
   ENVIA ERP y rechaza temas generales, política, clima, recetas o programación
   ajena al sistema.

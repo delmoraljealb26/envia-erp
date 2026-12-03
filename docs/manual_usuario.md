@@ -1,6 +1,6 @@
 # Manual de Usuario — ENVIA ERP
 
-**Versión:** 1.9.0 · **Fecha:** diciembre de 2026
+**Versión:** 1.9.1 · **Fecha:** diciembre de 2026
 
 **Para:** Usuarios del sistema ENVIA ERP
 **Cómo abrir:** Doble clic en `index.html` en Google Chrome
@@ -64,7 +64,7 @@ La versión **1.14.0** incorpora el **Asistente Inteligente ENVIA** y consolida 
 - **Dashboard Bento:** las métricas se organizan en celdas de distinto tamaño. Las tablas del sistema se muestran como filas-tarjeta con hover; si hay muchas columnas, desplázate horizontalmente.
 - **Fichas y documentos:** las tarjetas de documentos abren una vista previa ampliada. Los archivos se guardan en Supabase Storage o localmente si no hay conexión.
 - **Cápsula BCV:** muestra la tasa oficial del día como `LIVE`; al pasar el cursor ves la equivalencia de 1 USD en bolívares.
-- **Asistente Inteligente:** icono flotante de **moto de reparto** en la esquina inferior derecha (solo icono). Al abrirlo aparece el **motorizado uniformado de pie**, con el estilo del personaje del login, y puedes consultar con las preguntas rápidas. Configura tu API Key de Google Gemini en Configuración → Asistente ChatBot; si no tienes acceso a Configuración, pide a un SuperAdmin que la configure. Los avisos aparecen arriba a la derecha para no taparlo.
+- **Asistente Inteligente:** icono flotante con la **“V” del logotipo** (y su flecha naranja) en la esquina inferior derecha (solo icono). Al abrirlo aparece el **motorizado uniformado de pie**, con el estilo del personaje del login, y puedes consultar con las preguntas rápidas. Configura tu API Key de Google Gemini en Configuración → Asistente ChatBot; si no tienes acceso a Configuración, pide a un SuperAdmin que la configure. Los avisos aparecen arriba a la derecha para no taparlo.
 
 > Si alguna vez necesitas volver al diseño anterior, ejecuta `revertir_diseno.ps1` desde la carpeta del proyecto. El respaldo está en `_backup_diseno_original/`.
 
@@ -647,7 +647,7 @@ Al elegir cualquiera de estas opciones, la pantalla se desplaza directamente a l
 2. Pega la **API Key de Google Gemini**. Se guarda solo en `localStorage` de este navegador (`envia_chatbot_v1`); no se sincroniza con Supabase.
 3. Revisa el **Modelo**. El valor por defecto es `gemini-3.5-flash`; puedes cambiarlo por otro modelo habilitado en Google AI Studio.
 4. Pulsa **Guardar Credenciales IA**. La app guarda y comprueba la conexión; el resultado aparece en la misma sección.
-5. Abre el asistente con el **icono de moto de reparto** de la esquina inferior derecha (solo icono, sin texto) o con **Abrir asistente**. Al abrirlo verás al **motorizado uniformado de pie**, con el mismo estilo del personaje del login. Hay cuatro preguntas rápidas; al pulsar una se envía sola y desaparecen.
+5. Abre el asistente con el **icono de la “V” del logotipo** (con la flecha naranja) de la esquina inferior derecha —solo icono, sin texto— o con **Abrir asistente**. Al abrirlo verás al **motorizado uniformado de pie**, con el mismo estilo del personaje del login. Hay cuatro preguntas rápidas; al pulsar una se envía sola y desaparecen.
    - Los avisos del sistema (toast) aparecen **arriba a la derecha**, para no tapar el icono del asistente.
 6. Mientras Gemini responde verás **Pensando...**. Las respuestas aceptan **negritas**, listas y código en línea; el contenido se escapa para evitar HTML inseguro.
 7. El asistente solo consulta los módulos habilitados para tu rol. Si preguntas por un módulo bloqueado, rechazará la consulta. Si no hay API Key, el chat pedirá configurarla antes de enviar.

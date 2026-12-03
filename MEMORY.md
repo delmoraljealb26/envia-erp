@@ -1126,6 +1126,20 @@ conceptos variados; encabezados sin solape; fecha única; icono con 2 ruedas y
 caja; mascota 46×62 con 2 gradientes; sin excepciones. Versión **1.18.0** y
 assets `?v=1.18.0`.
 
+## 5.29 Icono del asistente con la “V” del logotipo (03/12/2026)
+
+- Se tomó la **“V” del logotipo** desde
+  `imagen/WhatsApp Image 2026-11-03 at 10.49.04 PM.jpeg` (918×432).
+- Se generó un recorte derivado **`imagen/asistente-v.png`** (305×305) con la V,
+  la flecha naranja y el pin; se borró con el color de fondo (`#122134`) la letra
+  siguiente para que no aparezca ningún residuo.
+- El lanzador usa `background-image: url(../imagen/asistente-v.png)` al 92 %,
+  centrado, con **máscara radial** (`mask-image`) para que el borde se difumine
+  sobre el círculo del botón. Se mantiene el punto de estado y el pulso.
+- Se reemplazó el SVG de la moto en `index.html` y en `widgetMarkup()`.
+- Verificado con captura a 5× del lanzador: V + flecha + pin legibles, sin
+  letras vecinas. Versión **1.18.1**; assets `?v=1.18.1`.
+
 ---
 
 ## 6. Próximas tareas pendientes (opcionales)

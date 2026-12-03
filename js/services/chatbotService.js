@@ -790,7 +790,7 @@
       <button type="button" class="envia-chat-launcher" id="envia-chat-launcher" aria-expanded="false" aria-controls="envia-chat-window" aria-label="Abrir asistente ENVIA" title="Asistente ENVIA">
         <span class="envia-chat-launcher-ring" aria-hidden="true"></span>
         <span class="envia-chat-launcher-icon" aria-hidden="true">
-          <svg viewBox="0 0 48 48" fill="none"><circle cx="12.5" cy="35" r="5" stroke="currentColor" stroke-width="2.3"/><circle cx="35.5" cy="35" r="5" stroke="currentColor" stroke-width="2.3"/><path d="M17.5 35 24 27h7" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M31 27 35 18h4" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 27h9" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><rect x="7" y="14.5" width="10.5" height="9" rx="2.2" fill="#ff8a4c"/><path d="M10.2 14.5v-2.6h4.2v2.6" stroke="#ffd0b0" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <span class="envia-chat-logo-v"></span>
         </span>
         <span class="envia-chat-launcher-dot" id="envia-chat-launcher-dot" aria-hidden="true"></span>
       </button>

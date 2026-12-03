@@ -4488,6 +4488,19 @@ html[data-theme="dark"] .envia-chat-composer { background: linear-gradient(180de
 .envia-chat-launcher-ring { inset: 5px; width: auto; height: auto; }
 .envia-chat-launcher-icon { width: 48px; height: 48px; }
 .envia-chat-launcher-icon svg { width: 31px; height: 31px; }
+/* La "V" del logotipo (imagen de /imagen), recortada y con borde difuminado. */
+.envia-chat-launcher-icon { overflow: hidden; border-radius: 50%; }
+.envia-chat-logo-v {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-image: url("../imagen/asistente-v.png");
+  background-repeat: no-repeat;
+  background-size: 92%;
+  background-position: center;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 62%, transparent 88%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 62%, transparent 88%);
+}
 .envia-chat-launcher-dot { top: 7px; right: 7px; }
 .envia-chat-launcher::after {
   content: '';
