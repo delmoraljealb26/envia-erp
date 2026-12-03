@@ -131,6 +131,10 @@ dejaría de tratarlo como sitio estático y el build fallaría.
 - **Kardex Bancario por mes.** Se elige banco/caja y un mes (`input type=month`);
   no hay rango desde/hasta. La tabla muestra débito/entrada, crédito/salida,
   saldo anterior y saldo posterior.
+- **Detalle del movimiento.** El formulario captura N° de documento,
+  observaciones y enlace del comprobante; el Kardex muestra referencia/documento,
+  tercero y observaciones. Requiere la migración
+  `supabase/migrations/20261203000000_treasury_movement_details.sql`.
 - **Datos de prueba.** El botón *Cargar datos de prueba* crea las cuentas
   «Banco Prueba VES» y «Banco Prueba USD» con movimientos de los últimos tres
   meses, sin tocar las cuentas reales.

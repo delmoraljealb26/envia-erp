@@ -20,7 +20,7 @@
     { id: 'mantenimiento', label: 'Mantenimientos', icon: 'settings', sub: 'treasury-master' }
   ];
   const STATUS_TONE = { CONFIRMADO: 'success', CONCILIADO: 'info', BORRADOR: 'warning', ANULADO: 'danger', PENDIENTE: 'warning', APROBADO: 'success', RECHAZADO: 'danger', CERRADA: 'success', ABIERTA: 'warning' };
-  const state = { tab: 'resumen', account: '', kmonth: '', ktipo: '', korigen: '', kestado: '', kq: '', qtype: '', qstatus: '', report: 'summary', rfrom: '', rto: '', master: 'banks', masterSection: 'catalogs' };
+  const state = { tab: 'resumen', account: '', kmonth: '', ktipo: '', korigen: '', kestado: '', kq: '', qtype: '', qstatus: '', report: 'summary', rfrom: '', rto: '', rmonth: '', master: 'banks', masterSection: 'catalogs' };
 
   function can(action) { return NS.app.canAction('treasury', action); }
   function money(v, currency) {
@@ -322,12 +322,13 @@
         </div>
         <div class="table-wrap">
           <table class="data-table treasury-kardex">
-            <thead><tr><th>Fecha</th><th>Referencia</th><th>Origen</th><th>Concepto / Descripción</th><th>Método</th><th class="num">Tasa BCV</th><th class="num">Débito / Entrada</th><th class="num">Crédito / Salida</th><th class="num">Saldo anterior</th><th class="num">Saldo posterior</th><th>Estado</th><th class="actions-col"></th></tr></thead>
+            <thead><tr><th>Fecha</th><th>Referencia / Documento</th><th>Tercero</th><th>Origen</th><th>Concepto / Descripción</th><th>Método</th><th class="num">Tasa BCV</th><th class="num">Débito / Entrada</th><th class="num">Crédito / Salida</th><th class="num">Saldo anterior</th><th class="num">Saldo posterior</th><th>Estado</th><th class="actions-col"></th></tr></thead>
             <tbody>${rows.map((m) => `<tr class="${m.estado === 'ANULADO' ? 'is-void' : ''}">
               <td><strong>${ui().date(m.fecha_operacion)}</strong><small class="block muted">Valor ${ui().date(m.fecha_valor)}</small></td>
-              <td class="mono">${esc(m.referencia || '—')}</td>
+              <td class="mono">${esc(m.referencia || '—')}${m.documento_origen_id ? `<small class="block muted">Doc. ${esc(m.documento_origen_id)}</small>` : ''}${m.comprobante_url ? `<small class="block"><a href="${esc(m.comprobante_url)}" target="_blank" rel="noopener">Ver comprobante</a></small>` : ''}</td>
+              <td>${m.tercero_tipo && m.tercero_tipo !== 'INTERNO' ? `${ui().badge(m.tercero_tipo, 'info')}<small class="block mono">${esc(m.tercero_id || '')}</small>` : '<span class="muted">—</span>'}</td>
               <td>${ui().badge(m.origen, m.origen === 'REVERSO' ? 'danger' : (m.origen === 'MANUAL' ? 'neutral' : 'info'))}</td>
-              <td><strong>${esc(conceptName(m.concept_id))}</strong><small class="block muted">${esc(m.descripcion || '—')}</small></td>
+              <td><strong>${esc(conceptName(m.concept_id))}</strong><small class="block muted">${esc(m.descripcion || '—')}</small>${m.observaciones ? `<small class="block muted" title="Observaciones">Obs: ${esc(m.observaciones)}</small>` : ''}</td>
               <td>${esc(methodName(m.payment_method_id))}</td>
               <td class="num">${ui().bs(m.tasa_bcv_aplicada)}</td>
               <td class="num pos">${m.tipo === 'ENTRADA' ? money(m.monto_original, m.moneda) : '—'}<small class="block muted">${m.tipo === 'ENTRADA' ? ui().bs(m.monto_equivalente_ves) : ''}</small></td>
@@ -337,7 +338,7 @@
               <td>${ui().badge(m.estado, tone(m.estado))}${m.motivo_anulacion ? `<small class="block muted">${esc(m.motivo_anulacion)}</small>` : ''}</td>
               <td class="actions-col"><button class="icon-btn" data-movement="${esc(m.id)}" title="Ver detalle">${ui().icon('eye', 15)}</button>
                 ${can('anular') && ['CONFIRMADO', 'CONCILIADO'].includes(m.estado) ? `<button class="icon-btn danger" data-void="${esc(m.id)}" title="Anular con reverso espejo">${ui().icon('trash', 15)}</button>` : ''}</td>
-            </tr>`).join('') || `<tr><td colspan="12">${ui().empty('book', 'Sin movimientos', 'Ajusta los filtros o registra una operación.')}</td></tr>`}</tbody>
+            </tr>`).join('') || `<tr><td colspan="13">${ui().empty('book', 'Sin movimientos', 'Ajusta los filtros o registra una operación.')}</td></tr>`}</tbody>
           </table>
         </div>
       </section>`;
@@ -397,9 +398,12 @@
       <label class="field"><span>Comisión bancaria</span><input type="number" name="comision_bancaria" min="0" step="0.01" value="${esc(p.comision_bancaria || 0)}"></label>
       <label class="field"><span>IGTF 3%</span><input type="number" name="monto_igtf" min="0" step="0.01" value="${esc(p.monto_igtf || 0)}"></label>
       <label class="field"><span>Referencia</span><input name="referencia" value="${esc(p.referencia || '')}" placeholder="N° pago móvil, Zelle, transferencia"></label>
+      <label class="field"><span>N° documento / comprobante</span><input name="documento_origen_id" value="${esc(p.documento_origen_id || '')}" placeholder="Factura, recibo, nota de entrega"></label>
       <label class="field"><span>Tercero</span><select name="tercero_tipo">${opts(['CLIENTE', 'CONDUCTOR', 'PROVEEDOR', 'INTERNO'], (x) => x, (x) => x, p.tercero_tipo || 'INTERNO')}</select></label>
       <label class="field"><span>Cédula / RIF / ID tercero</span><input name="tercero_id" value="${esc(p.tercero_id || '')}" placeholder="V-12345678"></label>
       <label class="field field-full"><span>Descripción</span><input name="descripcion" value="${esc(p.descripcion || '')}" placeholder="Motivo de la operación"></label>
+      <label class="field field-full"><span>Observaciones</span><input name="observaciones" value="${esc(p.observaciones || '')}" placeholder="Detalle adicional que debe verse en el Kardex"></label>
+      <label class="field field-full"><span>Enlace del comprobante (URL)</span><input name="comprobante_url" value="${esc(p.comprobante_url || '')}" placeholder="https://... (opcional)"></label>
       <div class="calc-result calc-grid field-full" id="trx-preview"></div>
       <p class="form-note field-full">${ui().icon('shield', 14)} El saldo se calcula solo en el motor de tesorería. La referencia de una entrada no puede repetirse en la misma cuenta (antiduplicados).</p>
     </form>`;
@@ -458,6 +462,9 @@
           tercero_tipo: form.elements.tercero_tipo.value,
           tercero_id: form.elements.tercero_id.value,
           descripcion: form.elements.descripcion.value,
+          observaciones: form.elements.observaciones.value,
+          documento_origen_id: form.elements.documento_origen_id.value,
+          comprobante_url: form.elements.comprobante_url.value,
           monto_original: Number(form.elements.monto_original.value),
           moneda: a.moneda,
           tasa_bcv_aplicada: Number(form.elements.tasa_bcv_aplicada.value),
@@ -645,6 +652,9 @@
         <div><span>Estado</span><strong>${ui().badge(m.estado, tone(m.estado))}</strong></div>
         <div><span>Asiento contable</span><strong class="mono">${esc(m.entry_id || 'No generado')}</strong></div>
         <div class="field-full"><span>Descripción</span><strong>${esc(m.descripcion || '—')}</strong></div>
+        ${m.observaciones ? `<div class="field-full"><span>Observaciones</span><strong>${esc(m.observaciones)}</strong></div>` : ''}
+        ${m.documento_origen_id ? `<div><span>N° documento / comprobante</span><strong class="mono">${esc(m.documento_origen_id)}</strong></div>` : ''}
+        ${m.comprobante_url ? `<div><span>Comprobante</span><strong><a href="${esc(m.comprobante_url)}" target="_blank" rel="noopener">Abrir enlace</a></strong></div>` : ''}
         ${m.motivo_anulacion ? `<div class="field-full"><span>Motivo de anulación</span><strong>${esc(m.motivo_anulacion)}</strong></div>` : ''}
       </div>`,
       footer: `<button class="btn btn-primary" data-close-modal>Cerrar</button>`
@@ -668,6 +678,7 @@
     if (!state.account) state.account = defaultAccount();
     if (!state.rfrom) state.rfrom = NS.store.iso(30);
     if (!state.rto) state.rto = NS.store.today();
+    if (!state.rmonth) state.rmonth = NS.store.today().slice(0, 7);
     const report = buildReport();
     content.innerHTML = `
       <section class="card">
@@ -675,8 +686,10 @@
         <div class="treasury-report-grid">${REPORTS.map((r) => `<button class="treasury-report-card ${state.report === r.id ? 'active' : ''}" data-report="${r.id}">${ui().icon(r.icon, 18)}<span>${r.label}</span></button>`).join('')}</div>
         <div class="treasury-filters">
           <label class="field"><span>Cuenta (estado de cuenta)</span><select id="rp-account">${opts(activeAccounts(), 'id', (a) => a.alias, state.account)}</select></label>
-          <label class="field"><span>Desde</span><input type="date" id="rp-from" value="${esc(state.rfrom)}"></label>
-          <label class="field"><span>Hasta</span><input type="date" id="rp-to" value="${esc(state.rto)}"></label>
+          ${state.report === 'account'
+            ? `<label class="field"><span>Mes</span><input type="month" id="rp-month" value="${esc(state.rmonth)}"></label>`
+            : `<label class="field"><span>Desde</span><input type="date" id="rp-from" value="${esc(state.rfrom)}"></label>
+               <label class="field"><span>Hasta</span><input type="date" id="rp-to" value="${esc(state.rto)}"></label>`}
           <div class="field field-grow treasury-report-actions">
             <button class="btn btn-ghost btn-sm" id="rp-csv">${ui().icon('download', 14)} CSV</button>
             <button class="btn btn-ghost btn-sm" id="rp-excel">${ui().icon('file', 14)} Excel</button>
@@ -693,15 +706,23 @@
       </section>`;
     content.querySelectorAll('[data-report]').forEach((b) => b.addEventListener('click', () => { state.report = b.dataset.report; renderReports(content, view); }));
     $('#rp-account').addEventListener('change', (e) => { state.account = e.target.value; renderReports(content, view); });
-    $('#rp-from').addEventListener('change', (e) => { state.rfrom = e.target.value; renderReports(content, view); });
-    $('#rp-to').addEventListener('change', (e) => { state.rto = e.target.value; renderReports(content, view); });
+    const rpMonth = $('#rp-month');
+    if (rpMonth) rpMonth.addEventListener('change', (e) => { state.rmonth = e.target.value; renderReports(content, view); });
+    const rpFrom = $('#rp-from');
+    if (rpFrom) rpFrom.addEventListener('change', (e) => { state.rfrom = e.target.value; renderReports(content, view); });
+    const rpTo = $('#rp-to');
+    if (rpTo) rpTo.addEventListener('change', (e) => { state.rto = e.target.value; renderReports(content, view); });
     $('#rp-csv').addEventListener('click', () => exportReport(report, 'csv'));
     $('#rp-excel').addEventListener('click', () => exportReport(report, 'excel'));
     $('#rp-print').addEventListener('click', () => printReport(report));
   }
 
   function buildReport() {
-    const from = state.rfrom; const to = state.rto;
+    let from = state.rfrom; let to = state.rto;
+    if (state.report === 'account') {
+      const mr = T().monthRange(state.rmonth || NS.store.today().slice(0, 7));
+      from = mr.from; to = mr.to;
+    }
     if (state.report === 'account') {
       const acc = T().account(state.account) || {};
       const rows = T().movements({ accountId: state.account, from, to }).map((m) => ({

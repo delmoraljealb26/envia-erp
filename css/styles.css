@@ -1333,9 +1333,15 @@ button.mini-row:hover { background: #F7FAFE; }
   .sidebar.mobile-open { transform: none; box-shadow: 20px 0 50px rgba(0,0,0,.28); }
   .sidebar-overlay { position: fixed; inset: 0; background: rgba(9,18,33,.5); backdrop-filter: blur(2px); z-index: 55; opacity: 0; visibility: hidden; transition: var(--fast); }
   .sidebar-overlay.show { opacity: 1; visibility: visible; }
+  body.nav-open { overflow: hidden; }
   .app-main { margin-left: 0; }
   .menu-toggle { display: inline-grid !important; }
-  .topbar { padding: 11px 18px; }
+  /* La topbar queda sobre el overlay (55) para que el botón menú pueda cerrar. */
+  .topbar { padding: 11px 18px; z-index: 56; }
+  .rate-date, .rate-convert, .rate-live, .rate-calendar, .rate-refresh { display: none !important; }
+  .rate-widget { display: inline-flex !important; padding: 4px 7px; }
+  .rate-value { font-size: 10.5px; gap: 3px; }
+  .rate-value small { display: none; }
   .view { padding: 22px 20px 50px; }
   .dash-grid, .dash-grid-3 { grid-template-columns: 1fr; }
   .detail-grid { grid-template-columns: 1fr; }
@@ -1591,8 +1597,10 @@ button.topbar-user:hover { border-color: #C9D8EC; background: #F8FBFF; }
   .doc-actions .btn { min-height: 30px; }
 }
 @media (max-width: 520px) {
-  .rate-widget { display: none; }
-  .topbar-title h1 { max-width: 132px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* La tasa BCV se mantiene visible en formato compacto (solo el valor). */
+  .rate-widget { display: inline-flex !important; padding: 3px 6px; }
+  .rate-value { font-size: 10px; }
+  .topbar-title h1 { max-width: 110px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .topbar { gap: 6px; padding: 9px 11px; }
   .view { padding: 14px 11px 40px; }
   .stat-strip-item { padding: 10px 11px; }
@@ -3004,7 +3012,7 @@ html[data-theme="dark"] .login-field > span { color: #8FA7C2; }
   #sidebar.sidebar.mobile-open { transform: none; }
   .app-main { margin-left: 0; }
   .menu-toggle { display: inline-grid !important; }
-  .topbar { margin: 12px 16px 0; top: 12px; }
+  .topbar { margin: 12px 16px 0; top: 12px; z-index: 56; }
   .view { padding: 22px 18px 60px; }
   .ops-lead { grid-column: span 5; }
   .ops-cell-main { grid-column: span 7; }
@@ -3055,7 +3063,8 @@ html[data-theme="dark"] .login-field > span { color: #8FA7C2; }
   .command-type { display: none; }
 }
 @media (max-width: 520px) {
-  .rate-widget { display: none; }
+  .rate-widget { display: inline-flex !important; padding: 3px 6px; }
+  .rate-value { font-size: 10px; }
   .theme-toggle { width: 34px; height: 34px; }
   .ops-grid { grid-template-columns: 1fr; }
   .ops-lead, .ops-cell-main, .ops-cell:nth-child(3), .ops-cell:nth-child(4) { grid-column: span 1; }

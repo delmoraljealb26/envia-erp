@@ -1026,6 +1026,44 @@ hay que actualizar Supabase, Vercel, GitHub, la URL, `MEMORY.md`, `README.md`,
 `docs/manual_usuario.md` y `manual.html`, validar y limpiar temporales, sin que
 el usuario tenga que pedirlo.
 
+## 5.26 Detalle de movimientos, móvil y caché (03/12/2026)
+
+**1. Más información en el Kardex.** El formulario de movimiento captura ahora
+**N° documento / comprobante**, **observaciones** y **enlace del comprobante**,
+además de referencia, tercero, descripción, método y tasa. El Kardex muestra
+columnas de **referencia/documento**, **tercero** (tipo + cédula/RIF) y, bajo el
+concepto, las **observaciones**; el comprobante se abre como enlace. El detalle
+también aparece en el modal del movimiento.
+
+- **Supabase:** migración `supabase/migrations/20261203000000_treasury_movement_details.sql`
+  aplicada al proyecto remoto. Añade `bank_movements.observaciones` y la RPC
+  `rpc_register_bank_movement_v2` (envoltura de la original que guarda documento
+  y observaciones). La app usa v2 y cae a v1 si la migración no estuviera.
+
+**2. Kardex por mes.** La pestaña ya filtraba por banco + mes; ahora el reporte
+**Estado de cuenta / Kardex** también usa selector de **mes** (sin desde/hasta).
+
+**3. Flecha del sidebar.** El chevron está anclado a `.nav-row` y quedó centrado
+en ambos estados (0 px de desfase medido). La causa de que el usuario siguiera
+viéndolo mal era **caché del navegador**: se añadió `?v=1.16.0` a `css/styles.css`
+y a todos los scripts de `index.html`. **Al cambiar CSS/JS hay que subir ese
+`?v=`.**
+
+**4. Menú móvil.** El overlay (z-index 55) tapaba la topbar (40) y no tenía
+manejador. Ahora la topbar va en z-index 56, el overlay cierra el menú al
+tocarlo, **Escape** también lo cierra y se bloquea el scroll del body
+(`body.nav-open`). El botón ☰ abre y cierra.
+
+**5. Tasa BCV en móvil.** Se eliminó el `display:none` del widget en ≤520 px;
+ahora se muestra compacto (solo el valor) y se ocultan fecha, conversión, "Live"
+y botones. Verificado a 375 px sin desbordamiento horizontal.
+
+**Validación:** formulario con los 3 campos nuevos; movimiento guarda
+observaciones/documento/comprobante/tercero; Kardex los muestra; reporte con
+selector de mes; flecha a 0 px cerrada y abierta; móvil 375 px con tasa visible,
+menú que cierra por overlay, Escape y botón, sin overflow ni errores de consola.
+Versión visible **1.16.0**.
+
 ---
 
 ## 6. Próximas tareas pendientes (opcionales)

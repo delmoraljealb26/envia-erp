@@ -708,6 +708,7 @@
             <div class="step-body">
               El <b>Kardex Bancario</b> es el libro cronológico de cada cuenta. Elige <b>Banco / Caja</b> y <b>Mes</b> (no hay rango desde/hasta); la vista se actualiza al cambiar la selección. Puedes afinar por tipo, origen, estado y texto libre.<br><br>
               Cada cuenta parte de un <b>saldo inicial</b> definido al crearla. La barra superior muestra, para el mes elegido: <b>saldo inicial, entradas, salidas y saldo final</b> (<i>saldo inicial + entradas − salidas</i>). Cada línea muestra el saldo anterior y el saldo posterior; esos saldos <b>solo los calcula el sistema</b> y no se editan a mano.<br><br>
+              Cada fila muestra además <b>referencia y N° de documento</b>, el <b>tercero</b> (tipo y cédula/RIF), la <b>descripción</b>, las <b>observaciones</b> y el enlace al <b>comprobante</b>. El detalle completo se abre con el icono del ojo.<br><br>
               Para probar sin afectar tus cuentas, pulsa <b>Cargar datos de prueba</b>: crea «Banco Prueba VES» y «Banco Prueba USD» con movimientos de los últimos tres meses.
             </div>
           </div>
@@ -720,7 +721,8 @@
                 <li><span class="ord">2</span><span class="txt">Selecciona cuenta bancaria, concepto, método de pago, fecha de operación y fecha valor.</span></li>
                 <li><span class="ord">3</span><span class="txt">Escribe el monto y verifica la <b>tasa BCV aplicada</b>. El sistema muestra el equivalente en USD y VES y el efecto exacto en la cuenta.</span></li>
                 <li><span class="ord">4</span><span class="txt">Si el método tiene comisión o IGTF, el sistema los calcula automáticamente. En una entrada reducen el depósito neto; en una salida aumentan el egreso.</span></li>
-                <li><span class="ord">5</span><span class="txt">Opcional: referencia, tercero (cliente, conductor, proveedor o interno) y descripción. Pulsa <b>Registrar movimiento</b>.</span></li>
+                <li><span class="ord">5</span><span class="txt">Completa el detalle que verás en el Kardex: <b>referencia</b>, <b>N° documento / comprobante</b>, <b>tercero</b> (cliente, conductor, proveedor o interno con cédula/RIF), <b>descripción</b>, <b>observaciones</b> y el <b>enlace del comprobante</b> si existe.</span></li>
+                <li><span class="ord">6</span><span class="txt">Pulsa <b>Registrar movimiento</b>.</span></li>
               </ul>
               Al confirmar se crea el asiento contable automático contra la cuenta contable asociada al concepto.
             </div>
@@ -1020,8 +1022,36 @@
           <div class="note"><strong>Seguridad:</strong> la API Key se envía directamente desde el navegador a Google Gemini. Para producción usa un proxy backend; no guardes claves privadas ni <code>service_role</code> en el frontend.</div>
         </section>
 
+        <!-- 13. Uso en el móvil -->
+        <section class="manual-section" id="sec-13" data-nav="13">
+          <div class="section-head">
+            <span class="section-kicker"><span class="num">13</span> Uso en el móvil</span>
+            <h1 class="section-title">La misma operación en pantallas pequeñas</h1>
+            <p class="section-sub">El menú lateral, la tasa del día y las tablas se adaptan al teléfono sin perder funciones.</p>
+          </div>
+
+          <div class="step-card">
+            <div class="step-head"><span class="step-badge">1</span><h2 class="step-title">Menú lateral</h2></div>
+            <div class="step-body">
+              <ul class="step-list">
+                <li><span class="ord">1</span><span class="txt">Pulsa el botón <b>☰</b> de la barra superior para abrir el menú.</span></li>
+                <li><span class="ord">2</span><span class="txt">Para cerrarlo <b>sin elegir ninguna opción</b>: toca fuera del menú, pulsa <b>Escape</b> o vuelve a pulsar <b>☰</b>.</span></li>
+                <li><span class="ord">3</span><span class="txt">Al elegir un módulo el menú se cierra solo y te lleva a la pantalla correspondiente.</span></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="step-card">
+            <div class="step-head"><span class="step-badge">2</span><h2 class="step-title">Tasa BCV y tablas</h2></div>
+            <div class="step-body">
+              La <b>tasa del dólar del día</b> se muestra en la barra superior en formato compacto. Las tablas se desplazan horizontalmente; el <b>Kardex Bancario</b> conserva todas sus columnas.<br><br>
+              El botón flotante del <b>Asistente ENVIA</b> sigue disponible para consultas rápidas.
+            </div>
+          </div>
+        </section>
+
         <div class="footer-manual">
-          ENVIA ERP · Manual de Usuario v1.7.0 · diciembre de 2026 · <br>
+          ENVIA ERP · Manual de Usuario v1.8.0 · diciembre de 2026 · <br>
           <strong>Moneda funcional:</strong> Bolívares (VES) · <strong>Tasa BCV:</strong> automática y solo lectura · <strong>Auditoría:</strong> bitácora de cambios activada
         </div>
       </main>

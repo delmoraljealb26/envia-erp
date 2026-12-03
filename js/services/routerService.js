@@ -292,6 +292,17 @@
     $('#menu-toggle').addEventListener('click', toggleMobileNav);
     $('#topbar-logout').addEventListener('click', NS.login.logoutRequest);
 
+    // El menú móvil se cierra tocando fuera o con Escape, aunque no se elija
+    // ninguna opción. Antes el overlay no tenía controlador y quedaba abierto.
+    const overlay = $('#sidebar-overlay');
+    if (overlay && !overlay.dataset.bound) {
+      overlay.dataset.bound = '1';
+      overlay.addEventListener('click', closeMobileNav);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && $('#sidebar') && $('#sidebar').classList.contains('mobile-open')) closeMobileNav();
+      });
+    }
+
     const refresh = $('#bcv-refresh');
     if (refresh) refresh.addEventListener('click', () => refreshRateFromApi(refresh));
     const calendar = $('#bcv-calendar');
@@ -416,12 +427,14 @@
 
   /* ------------------------------ Nav móvil ------------------------------ */
   function toggleMobileNav() {
-    $('#sidebar').classList.toggle('mobile-open');
-    $('#sidebar-overlay').classList.toggle('show');
+    const open = $('#sidebar').classList.toggle('mobile-open');
+    $('#sidebar-overlay').classList.toggle('show', open);
+    document.body.classList.toggle('nav-open', open);
   }
   function closeMobileNav() {
     $('#sidebar').classList.remove('mobile-open');
     $('#sidebar-overlay').classList.remove('show');
+    document.body.classList.remove('nav-open');
   }
 
   /* ------------------------------- Router -------------------------------- */

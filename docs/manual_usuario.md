@@ -455,6 +455,8 @@ El Kardex es el libro cronológico de cada cuenta. Elige **Banco / Caja** y **Me
 
 Cada cuenta parte de un **saldo inicial** definido al crearla. La barra superior muestra, para el mes elegido: **saldo inicial, entradas, salidas y saldo final** (`saldo inicial + entradas − salidas`). Cada línea muestra **saldo anterior** y **saldo posterior**, calculados solo por el motor de tesorería.
 
+Cada fila muestra además la **referencia y el N° de documento**, el **tercero** (tipo y cédula/RIF), la **descripción**, las **observaciones** y el enlace al **comprobante** si se cargó. Todos esos datos se capturan en el formulario del movimiento. El detalle completo se abre con el icono del ojo.
+
 Si quieres probar sin afectar tus cuentas, pulsa **Cargar datos de prueba**: crea «Banco Prueba VES» y «Banco Prueba USD» con movimientos de los últimos tres meses.
 
 #### Registrar un movimiento manual
@@ -462,7 +464,8 @@ Si quieres probar sin afectar tus cuentas, pulsa **Cargar datos de prueba**: cre
 2. Selecciona cuenta bancaria, concepto, método de pago, fecha de operación y fecha valor.
 3. Escribe el monto y revisa la **tasa BCV aplicada**. La pantalla muestra el equivalente en USD y VES y el efecto exacto en la cuenta.
 4. Si el método tiene comisión o IGTF, el sistema los calcula: en una entrada reducen el depósito neto; en una salida aumentan el egreso.
-5. Opcional: referencia, tercero (cliente, conductor, proveedor o interno) y descripción. Pulsa **Registrar movimiento**.
+5. Completa el detalle que verás luego en el Kardex: **referencia**, **N° documento / comprobante**, **tercero** (cliente, conductor, proveedor o interno con su cédula/RIF), **descripción**, **observaciones** y, si existe, el **enlace del comprobante**.
+6. Pulsa **Registrar movimiento**.
 
 #### Transferencias y cambio de divisas
 1. Elige cuenta origen y destino, fecha, tasa BCV y monto a debitar.
@@ -495,7 +498,7 @@ Todas las salidas se exportan a **CSV**, **Excel** y se imprimen o guardan como 
 
 | Reporte | Qué responde |
 |---------|--------------|
-| Estado de cuenta / Kardex | Movimientos y saldos de una cuenta en el período. |
+| Estado de cuenta / Kardex | Movimientos y saldos de una cuenta en el **mes** seleccionado (sin rango desde/hasta). |
 | Posición consolidada | Saldo por cuenta y su equivalente en VES. |
 | Disponibilidad vs. terceros | Cuánto del saldo pertenece a clientes y conductores. |
 | Flujo de caja | Entradas, salidas y neto por categoría. |
@@ -754,6 +757,15 @@ Los usuarios con permiso de escritura y de **Centro de reportes** pueden crear l
 13. **El Kardex de tesorería es inmutable:** No se borran movimientos ni se editan saldos; toda corrección se hace con anulación y reverso espejo, que también genera asiento contable.
 14. **Un período conciliado y cerrado queda bloqueado:** No se registran ni anulan movimientos con fecha igual o anterior al corte hasta reabrir la conciliación.
 15. **La disponibilidad neta no es el saldo del banco:** Al saldo de bancos se le restan los fondos de clientes y conductores que la empresa solo custodia.
+
+---
+
+## 13. Uso en el móvil
+
+- **Menú lateral:** se abre con el botón ☰ de la barra superior. Se cierra tocando fuera del menú, con la tecla **Escape** o volviendo a pulsar ☰, aunque no elijas ninguna opción.
+- **Tasa BCV:** la barra superior muestra la tasa del día en formato compacto también en pantallas pequeñas.
+- **Tablas:** se desplazan horizontalmente; el Kardex conserva todas sus columnas.
+- **Asistente ENVIA:** el botón flotante sigue disponible para consultas rápidas.
 
 ---
 

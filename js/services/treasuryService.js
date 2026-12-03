@@ -387,8 +387,9 @@
     const movement = {
       id: uid('bmv'), bank_account_id: acc.id, fecha_operacion: fecha, fecha_valor: String(data.fecha_valor || fecha).slice(0, 10),
       referencia: ref, tipo, origen, concept_id: data.concept_id || '', payment_method_id: data.payment_method_id || '',
-      documento_origen_id: data.documento_origen_id || '', tercero_tipo: data.tercero_tipo || 'INTERNO',
+      documento_origen_id: String(data.documento_origen_id || '').trim(), tercero_tipo: data.tercero_tipo || 'INTERNO',
       tercero_id: data.tercero_id || '', descripcion: String(data.descripcion || '').trim(),
+      observaciones: String(data.observaciones || '').trim(),
       monto_original: monto, moneda, tasa_bcv_aplicada: rate,
       monto_equivalente_usd: eq.monto_equivalente_usd, monto_equivalente_ves: eq.monto_equivalente_ves,
       comision_bancaria: comision, monto_igtf: igtf,
@@ -487,7 +488,7 @@
 
   /* ------------------------------- API pública ------------------------------ */
   async function registerMovement(data) {
-    const out = await remoteOrLocal('rpc_register_bank_movement', {
+    const base = {
       p_bank_account_id: data.bank_account_id, p_fecha_operacion: data.fecha_operacion || today(),
       p_fecha_valor: data.fecha_valor || data.fecha_operacion || today(), p_referencia: data.referencia || '',
       p_tipo: data.tipo, p_origen: data.origen || 'MANUAL', p_concept_id: data.concept_id || null,
@@ -497,8 +498,29 @@
       p_tasa_bcv: Number(data.tasa_bcv_aplicada) || rateFor(data.fecha_operacion),
       p_comision_bancaria: Number(data.comision_bancaria) || 0, p_monto_igtf: Number(data.monto_igtf) || 0,
       p_comprobante_url: data.comprobante_url || '', p_usuario: user().usuario
-    }, () => registerLocal(data), (out) => out && out.entry_id);
-    return out;
+    };
+    const extra = {
+      p_documento_origen_id: String(data.documento_origen_id || '').trim(),
+      p_observaciones: String(data.observaciones || '').trim()
+    };
+    if (await remoteReady()) {
+      try {
+        const out = await NS.supabase.rpc('rpc_register_bank_movement_v2', { ...base, ...extra });
+        await pullRemote();
+        await pullEntry(out && out.entry_id);
+        return { remote: true, result: out, warning: '' };
+      } catch (e) {
+        const msg = String((e && e.message) || '');
+        const missingRpc = /could not find|does not exist|schema cache|PGRST202|404/i.test(msg);
+        if (!missingRpc) throw e;
+        // Migración de detalle aún no aplicada: se usa la RPC original.
+        const out = await NS.supabase.rpc('rpc_register_bank_movement', base);
+        await pullRemote();
+        await pullEntry(out && out.entry_id);
+        return { remote: true, result: out, warning: 'Observaciones y N° documento no se guardaron en el servidor: falta aplicar la migración de detalle.' };
+      }
+    }
+    return { remote: false, result: registerLocal(data), warning: '' };
   }
 
   async function transfer(data) {
