@@ -1062,7 +1062,8 @@ y botones. Verificado a 375 px sin desbordamiento horizontal.
 observaciones/documento/comprobante/tercero; Kardex los muestra; reporte con
 selector de mes; flecha a 0 px cerrada y abierta; móvil 375 px con tasa visible,
 menú que cierra por overlay, Escape y botón, sin overflow ni errores de consola.
-Versión visible **1.16.0**.
+El enlace del comprobante solo se renderiza si es `http(s)` (evita `javascript:`).
+Versión visible **1.16.1**; `index.html` referencia los assets con `?v=1.16.1`.
 
 ---
 
