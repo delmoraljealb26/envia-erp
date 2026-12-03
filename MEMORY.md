@@ -1007,6 +1007,25 @@ resumen sin «30 días» ni USDT; Kardex con saldo inicial/final y cambio de mes
 reapertura lo libera y deja 1 registro en `treasuryAuditLogs` y 1 en la
 bitácora; flecha del sidebar centrada (delta 0 px).
 
+## 5.25 Limpieza remota de cripto y checklist de cierre (03/12/2026)
+
+**DELETE ejecutado en Supabase** (`vnxmztvkrskppznaaenq`) con el CLI y PAT:
+
+- Eliminados en una transacción: 1 banco (`Binance / USDT`), 1 método
+  (`Binance Pay`), 1 cuenta (`Binance USDT`) y la cuenta contable `1.1.1.05`
+  (renombrada a `Banco / Billetera USD` si tuviera referencias).
+- Orden seguro por FKs: `treasury_app_queue` → `bank_reconciliations` →
+  `bank_movements` → `bank_accounts` → `payment_methods` → `banks` →
+  `chart_of_accounts`.
+- Resultado verificado: **0 filas** con Binance/USDT; totales 8 bancos,
+  6 métodos y 5 cuentas.
+
+**Regla permanente de cierre.** Se creó `docs/checklist_publicacion.md` y se
+añadió la sección **6.1** en `AGENTS.md`: al terminar cualquier implementación
+hay que actualizar Supabase, Vercel, GitHub, la URL, `MEMORY.md`, `README.md`,
+`docs/manual_usuario.md` y `manual.html`, validar y limpiar temporales, sin que
+el usuario tenga que pedirlo.
+
 ---
 
 ## 6. Próximas tareas pendientes (opcionales)

@@ -673,20 +673,20 @@
           <div class="section-head">
             <span class="section-kicker"><span class="num">8.3</span> Tesorería y Bancos</span>
             <h1 class="section-title">Bancos, caja y wallets con Kardex inmutable</h1>
-            <p class="section-sub">Control multimoneda de la disponibilidad real de la empresa: bancos, caja, wallets y pasivos de terceros, con conciliación, cierres de período y asiento contable automático en cada operación.</p>
+            <p class="section-sub">Control en VES y USD de la disponibilidad real de la empresa: bancos, caja, wallets y pasivos de terceros, con Kardex mensual, conciliación, reapertura de cierres y asiento contable automático en cada operación. No se opera con criptomonedas.</p>
           </div>
 
           <div class="step-card">
-            <div class="step-head"><span class="step-badge">1</span><h2 class="step-title">Resumen de disponibilidad</h2></div>
+            <div class="step-head"><span class="step-badge">1</span><h2 class="step-title">Resumen de Tesorería</h2></div>
             <div class="step-body">
-              En <b>Finanzas → Tesorería y Bancos</b> → <b>Resumen</b> ves cinco indicadores:
+              En <b>Finanzas → Tesorería y Bancos</b> → <b>Resumen de Tesorería</b> ves cinco indicadores:
               <ul class="step-list">
-                <li><span class="ord">1</span><span class="txt"><b>Saldo VES</b> y <b>Saldo USD</b> (con su equivalente en USDT) sumando las cuentas activas.</span></li>
+                <li><span class="ord">1</span><span class="txt"><b>Saldo VES</b> y <b>Saldo USD</b> sumando las cuentas activas.</span></li>
                 <li><span class="ord">2</span><span class="txt"><b>Equivalente total</b> en bolívares, convertido con la tasa BCV del día.</span></li>
                 <li><span class="ord">3</span><span class="txt"><b>Pasivo de terceros:</b> dinero de clientes (wallet) y de conductores (por liquidar) que la empresa custodia pero no le pertenece.</span></li>
                 <li><span class="ord">4</span><span class="txt"><b>Disponibilidad neta real:</b> bancos menos fondos de terceros. Es el monto que realmente puede usarse.</span></li>
               </ul>
-              Debajo se muestran la <b>posición por cuenta</b>, el <b>mix de métodos de pago</b> de los últimos 30 días y el <b>flujo de caja</b> por categoría.
+              Debajo se muestran la <b>posición por cuenta</b>, el <b>Resumen de Tesorería</b> (tabla histórica por método con operaciones, entradas, salidas y neto, sin hover) y el <b>flujo de caja histórico</b> por categoría.
             </div>
           </div>
 
@@ -704,9 +704,11 @@
           </div>
 
           <div class="step-card">
-            <div class="step-head"><span class="step-badge">3</span><h2 class="step-title">Kardex y operaciones</h2></div>
+            <div class="step-head"><span class="step-badge">3</span><h2 class="step-title">Kardex Bancario</h2></div>
             <div class="step-body">
-              El <b>Kardex</b> es el libro cronológico de cada cuenta. Filtra por cuenta, fechas, tipo, origen, estado y texto libre. Cada línea muestra el saldo anterior y el saldo posterior; esos saldos <b>solo los calcula el sistema</b> y no se editan a mano.
+              El <b>Kardex Bancario</b> es el libro cronológico de cada cuenta. Elige <b>Banco / Caja</b> y <b>Mes</b> (no hay rango desde/hasta); la vista se actualiza al cambiar la selección. Puedes afinar por tipo, origen, estado y texto libre.<br><br>
+              Cada cuenta parte de un <b>saldo inicial</b> definido al crearla. La barra superior muestra, para el mes elegido: <b>saldo inicial, entradas, salidas y saldo final</b> (<i>saldo inicial + entradas − salidas</i>). Cada línea muestra el saldo anterior y el saldo posterior; esos saldos <b>solo los calcula el sistema</b> y no se editan a mano.<br><br>
+              Para probar sin afectar tus cuentas, pulsa <b>Cargar datos de prueba</b>: crea «Banco Prueba VES» y «Banco Prueba USD» con movimientos de los últimos tres meses.
             </div>
           </div>
 
@@ -752,7 +754,7 @@
                 <li><span class="ord">2</span><span class="txt">La ventana muestra la diferencia y su causa: falta registrar un ingreso o un egreso. Puedes crear el <b>ajuste por diferencia</b> sin salir del flujo.</span></li>
                 <li><span class="ord">3</span><span class="txt">Guarda con estado <b>ABIERTA</b> mientras revisas, o <b>CERRADA</b> para cerrar el período.</span></li>
               </ul>
-              <div class="note warn"><strong>Período cerrado:</strong> con una conciliación CERRADA no se pueden registrar ni anular movimientos con fecha igual o anterior al corte. Reabre el período desde una nueva conciliación si necesitas corregir.</div>
+              <div class="note warn"><strong>Período cerrado:</strong> con una conciliación CERRADA no se pueden registrar ni anular movimientos con fecha igual o anterior al corte. El <b>SuperAdmin</b> puede reabrir el mes desde <b>Mantenimientos → Períodos cerrados</b> (reapertura en cascada, con motivo y auditoría); luego vuelve a cerrarlo desde el Kardex.</div>
             </div>
           </div>
 
@@ -768,7 +770,7 @@
                   <tr><td>Disponibilidad vs. terceros</td><td>Cuánto del saldo pertenece a clientes y conductores.</td></tr>
                   <tr><td>Flujo de caja</td><td>Entradas, salidas y neto por categoría.</td></tr>
                   <tr><td>Conciliación bancaria</td><td>Saldo libro, saldo banco, diferencia y estado.</td></tr>
-                  <tr><td>Mix de métodos de pago</td><td>Operaciones y volumen por método.</td></tr>
+                  <tr><td>Resumen de Tesorería</td><td>Operaciones, entradas, salidas y neto por método (histórico completo).</td></tr>
                   <tr><td>Costo financiero e impositivo</td><td>Comisiones bancarias e IGTF del período.</td></tr>
                   <tr><td>Exposición cambiaria</td><td>Diferencial generado por transferencias y cambios.</td></tr>
                   <tr><td>Liquidación a conductores</td><td>Solicitudes aprobadas y tiempo promedio de pago.</td></tr>
@@ -780,7 +782,7 @@
           <div class="step-card">
             <div class="step-head"><span class="step-badge">9</span><h2 class="step-title">Mantenimientos</h2></div>
             <div class="step-body">
-              Aquí se administran los catálogos que usan las operaciones: <b>Bancos</b> (código Sudeban y país), <b>Cuentas bancarias</b> (alias, número, moneda, tipo y cuenta contable), <b>Métodos de pago</b> (comisión, IGTF, referencia y comprobante obligatorios), <b>Conceptos</b> (tipo, categoría de flujo, cuenta contable y aprobación) y <b>Tasas de cambio</b>.
+              Aquí se administran los catálogos que usan las operaciones: <b>Bancos</b> (código Sudeban y país), <b>Cuentas bancarias</b> (alias, número, moneda, tipo, saldo inicial y cuenta contable), <b>Métodos de pago</b> (comisión, IGTF, referencia y comprobante obligatorios), <b>Conceptos</b> (tipo, categoría de flujo, cuenta contable y aprobación), <b>Tasas de cambio</b> y <b>Períodos cerrados</b> (reapertura solo para SuperAdmin).
               <ul class="step-list">
                 <li><span class="ord">1</span><span class="txt">Los registros con historial <b>no se eliminan</b>: se activan o inactivan. Una cuenta inactiva deja de aparecer en las operaciones nuevas, pero conserva su Kardex.</span></li>
                 <li><span class="ord">2</span><span class="txt">El saldo inicial de una cuenta solo puede editarse mientras no tenga movimientos.</span></li>

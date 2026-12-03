@@ -237,6 +237,10 @@ se migran automáticamente para liberar espacio para la base de datos.
 - **Asistente:** la API Key de Gemini vive en la variable de entorno
   `GEMINI_API_KEY` de Vercel y se consume por el proxy `/api/chatbot`. Todos
   los usuarios de la URL pública usan el asistente sin pegar claves.
+- **Cierre de cambios:** toda implementación debe terminar siguiendo
+  [`docs/checklist_publicacion.md`](docs/checklist_publicacion.md): código,
+  Supabase, Vercel, GitHub, URL, `MEMORY.md`, `README.md`, manual de usuario y
+  limpieza de temporales.
 - La configuración de **Supabase** sí se guarda por navegador en `localStorage`
   (`envia_supabase`), porque la `anon key` es pública por diseño y la
   protección real son las políticas RLS.

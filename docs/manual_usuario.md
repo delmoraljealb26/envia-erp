@@ -427,17 +427,19 @@ La deuda aparece en la **Wallet del conductor** y puede descontarse de sus liqui
 
 **Tesorería y Bancos** controla la disponibilidad real de la empresa: bancos, caja, wallets y los fondos de terceros que la empresa custodia. Cada operación genera su **asiento contable automático** y queda en un **Kardex inmutable**: no se borran movimientos ni se editan saldos a mano.
 
-Se abre desde el menú lateral → **Finanzas → Tesorería y Bancos**. Tiene cinco pestañas: **Resumen**, **Bandeja Apps**, **Kardex y operaciones**, **Reportes** y **Mantenimientos**.
+Solo se opera en **VES y USD**. La aplicación no admite criptomonedas: no existen métodos ni cuentas Binance/USDT.
+
+Se abre desde el menú lateral → **Finanzas → Tesorería y Bancos**. Tiene cinco pestañas: **Resumen de Tesorería**, **Bandeja Apps**, **Kardex Bancario**, **Reportes** y **Mantenimientos**.
 
 ![Tesorería y Bancos](../imagen/manual/17-tesoreria.png)
 
-### Resumen de disponibilidad
-1. **Saldo VES** y **Saldo USD** (con su equivalente en USDT) de las cuentas activas.
+### Resumen de Tesorería
+1. **Saldo VES** y **Saldo USD** de las cuentas activas.
 2. **Equivalente total** en bolívares con la tasa BCV del día.
 3. **Pasivo de terceros:** dinero de clientes (wallet) y de conductores por liquidar. No es dinero libre de la empresa.
 4. **Disponibilidad neta real:** bancos menos fondos de terceros. Es lo que realmente puede usarse.
 
-Debajo verás la **posición por cuenta**, el **mix de métodos de pago** de los últimos 30 días y el **flujo de caja** por categoría.
+Debajo verás la **posición por cuenta**, el **Resumen de Tesorería** con todos los métodos de pago (operaciones, entradas, salidas y neto, histórico completo y sin necesidad de pasar el ratón) y el **flujo de caja histórico** por categoría.
 
 ### Bandeja Apps (pre-tesorería)
 Concentra lo que todavía no es dinero en banco: pagos reportados por clientes, comisiones cobradas en efectivo y retiros o liquidaciones solicitadas por conductores.
@@ -448,8 +450,12 @@ Concentra lo que todavía no es dinero en banco: pagos reportados por clientes, 
 
 > La aprobación es irreversible. Si hubo un error, corrige con una anulación y su reverso espejo.
 
-### Kardex y operaciones
-El Kardex es el libro cronológico de cada cuenta. Filtra por cuenta, fechas, tipo, origen, estado y texto libre. Cada línea muestra **saldo anterior** y **saldo posterior**, calculados solo por el motor de tesorería.
+### Kardex Bancario
+El Kardex es el libro cronológico de cada cuenta. Elige **Banco / Caja** y **Mes** (no hay rango desde/hasta); la vista se actualiza al cambiar la selección. Puedes afinar por tipo, origen, estado y texto libre.
+
+Cada cuenta parte de un **saldo inicial** definido al crearla. La barra superior muestra, para el mes elegido: **saldo inicial, entradas, salidas y saldo final** (`saldo inicial + entradas − salidas`). Cada línea muestra **saldo anterior** y **saldo posterior**, calculados solo por el motor de tesorería.
+
+Si quieres probar sin afectar tus cuentas, pulsa **Cargar datos de prueba**: crea «Banco Prueba VES» y «Banco Prueba USD» con movimientos de los últimos tres meses.
 
 #### Registrar un movimiento manual
 1. Pulsa **Movimiento** y elige **Entrada** (ingreso) o **Salida** (egreso).
@@ -473,7 +479,16 @@ Ningún movimiento se elimina. Abre la fila y usa el icono de anulación: escrib
 2. La ventana muestra la diferencia y su causa (falta registrar un ingreso o un egreso). Puedes crear el **ajuste por diferencia** sin salir del flujo.
 3. Guarda con estado **ABIERTA** mientras revisas o **CERRADA** para cerrar el período.
 
-> Con una conciliación **CERRADA** no se pueden registrar ni anular movimientos con fecha igual o anterior al corte. Para corregir, registra una nueva conciliación que reabra el período.
+> Con una conciliación **CERRADA** no se pueden registrar ni anular movimientos con fecha igual o anterior al corte.
+
+#### Reapertura de un período cerrado (SuperAdmin)
+Si un movimiento quedó fuera de un mes ya cerrado:
+1. Ve a **Mantenimientos → Períodos cerrados**.
+2. Pulsa **Reabrir** en el cierre correspondiente, escribe el **motivo** y confirma.
+3. La reapertura es **en cascada**: también abre los cierres posteriores de esa cuenta. Los movimientos conciliados vuelven a **CONFIRMADO** y podrás registrar el movimiento faltante.
+4. Vuelve a cerrar el mes desde **Kardex Bancario → Conciliar / cerrar mes**.
+
+Cada reapertura queda en la **Bitácora de Auditoría** con usuario, fecha y motivo. Solo el SuperAdmin ve y usa esta acción; el resto de roles la ve como solo lectura.
 
 ### Reportes de tesorería
 Todas las salidas se exportan a **CSV**, **Excel** y se imprimen o guardan como PDF:
@@ -485,7 +500,7 @@ Todas las salidas se exportan a **CSV**, **Excel** y se imprimen o guardan como 
 | Disponibilidad vs. terceros | Cuánto del saldo pertenece a clientes y conductores. |
 | Flujo de caja | Entradas, salidas y neto por categoría. |
 | Conciliación bancaria | Saldo libro, saldo banco, diferencia y estado. |
-| Mix de métodos de pago | Operaciones y volumen por método. |
+| Resumen de Tesorería | Operaciones, entradas, salidas y neto por método (histórico completo). |
 | Costo financiero e impositivo | Comisiones bancarias e IGTF del período. |
 | Exposición cambiaria | Diferencial generado por transferencias y cambios. |
 | Liquidación a conductores | Solicitudes aprobadas y tiempo promedio de pago. |
@@ -498,6 +513,7 @@ Catálogos que alimentan las operaciones:
 - **Métodos de pago:** comisión, IGTF, referencia y comprobante obligatorios.
 - **Conceptos:** tipo (entrada, salida o ambos), categoría de flujo, cuenta contable y aprobación requerida.
 - **Tasas de cambio:** histórico de tasas BCV y manuales.
+- **Períodos cerrados:** listado de cierres con botón **Reabrir** (solo SuperAdmin).
 
 Los registros con historial **no se eliminan**: se activan o inactivan. Una cuenta inactiva deja de aparecer en operaciones nuevas pero conserva su Kardex. El saldo inicial de una cuenta solo puede editarse mientras no tenga movimientos.
 

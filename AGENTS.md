@@ -100,6 +100,28 @@ docs/constitution.md
 6. Verifica que la app siga abriendo con `file://` y sin Supabase.
 7. Reporta archivos tocados, pruebas ejecutadas y riesgos pendientes.
 
+## 6.1 Cierre obligatorio de toda implementación
+
+> **Regla permanente, no requiere que el usuario la pida.**
+
+Al terminar **cualquier** implementación o modificación, ejecuta íntegro
+[`docs/checklist_publicacion.md`](docs/checklist_publicacion.md). En resumen, sin
+excepción:
+
+1. **Código:** `node --check` de cada JS modificado y prueba del flujo real.
+2. **Supabase:** aplicar al proyecto remoto cualquier cambio de esquema, RLS,
+   RPC o datos (migración con marca de tiempo + `supabase db query --remote`),
+   y verificar conteos e integridad.
+3. **Vercel:** variables de entorno y **redespliegue** si aplica; comprobar la
+   URL de producción.
+4. **GitHub:** commit y `push` a `main`; confirmar despliegue en verde.
+5. **Documentación:** actualizar `MEMORY.md`, `README.md`,
+   `docs/manual_usuario.md` y `manual.html` en el mismo cambio.
+6. **Seguridad y limpieza:** ningún secreto en el repo, borrar temporales y
+   detener procesos de prueba, y avisar de la rotación de tokens usados.
+
+Si algún punto no aplica, se indica el motivo en el informe final.
+
 ## 7. Convenciones
 
 - UI y documentación en **español**; código y nombres de variables en español
