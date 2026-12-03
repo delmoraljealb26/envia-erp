@@ -47,6 +47,8 @@
   function bankName(id) { const b = T().bank(id); return b ? b.nombre : '—'; }
   function accountName(id) { const a = T().account(id); return a ? a.alias : '—'; }
   function periodLabel() { return 'Tasa BCV ' + ui().bs(ui().rate()) + ' / USD'; }
+  // Solo se permiten enlaces http(s) en el comprobante (evita javascript:).
+  function safeUrl(u) { const s = String(u || '').trim(); return /^https?:\/\//i.test(s) ? s : ''; }
 
   function render(view) {
     const allowed = TABS.filter((t) => NS.app.canTab('treasury', t.id));
@@ -325,7 +327,7 @@
             <thead><tr><th>Fecha</th><th>Referencia / Documento</th><th>Tercero</th><th>Origen</th><th>Concepto / Descripción</th><th>Método</th><th class="num">Tasa BCV</th><th class="num">Débito / Entrada</th><th class="num">Crédito / Salida</th><th class="num">Saldo anterior</th><th class="num">Saldo posterior</th><th>Estado</th><th class="actions-col"></th></tr></thead>
             <tbody>${rows.map((m) => `<tr class="${m.estado === 'ANULADO' ? 'is-void' : ''}">
               <td><strong>${ui().date(m.fecha_operacion)}</strong><small class="block muted">Valor ${ui().date(m.fecha_valor)}</small></td>
-              <td class="mono">${esc(m.referencia || '—')}${m.documento_origen_id ? `<small class="block muted">Doc. ${esc(m.documento_origen_id)}</small>` : ''}${m.comprobante_url ? `<small class="block"><a href="${esc(m.comprobante_url)}" target="_blank" rel="noopener">Ver comprobante</a></small>` : ''}</td>
+              <td class="mono">${esc(m.referencia || '—')}${m.documento_origen_id ? `<small class="block muted">Doc. ${esc(m.documento_origen_id)}</small>` : ''}${safeUrl(m.comprobante_url) ? `<small class="block"><a href="${esc(safeUrl(m.comprobante_url))}" target="_blank" rel="noopener">Ver comprobante</a></small>` : ''}</td>
               <td>${m.tercero_tipo && m.tercero_tipo !== 'INTERNO' ? `${ui().badge(m.tercero_tipo, 'info')}<small class="block mono">${esc(m.tercero_id || '')}</small>` : '<span class="muted">—</span>'}</td>
               <td>${ui().badge(m.origen, m.origen === 'REVERSO' ? 'danger' : (m.origen === 'MANUAL' ? 'neutral' : 'info'))}</td>
               <td><strong>${esc(conceptName(m.concept_id))}</strong><small class="block muted">${esc(m.descripcion || '—')}</small>${m.observaciones ? `<small class="block muted" title="Observaciones">Obs: ${esc(m.observaciones)}</small>` : ''}</td>
@@ -654,7 +656,7 @@
         <div class="field-full"><span>Descripción</span><strong>${esc(m.descripcion || '—')}</strong></div>
         ${m.observaciones ? `<div class="field-full"><span>Observaciones</span><strong>${esc(m.observaciones)}</strong></div>` : ''}
         ${m.documento_origen_id ? `<div><span>N° documento / comprobante</span><strong class="mono">${esc(m.documento_origen_id)}</strong></div>` : ''}
-        ${m.comprobante_url ? `<div><span>Comprobante</span><strong><a href="${esc(m.comprobante_url)}" target="_blank" rel="noopener">Abrir enlace</a></strong></div>` : ''}
+        ${safeUrl(m.comprobante_url) ? `<div><span>Comprobante</span><strong><a href="${esc(safeUrl(m.comprobante_url))}" target="_blank" rel="noopener">Abrir enlace</a></strong></div>` : ''}
         ${m.motivo_anulacion ? `<div class="field-full"><span>Motivo de anulación</span><strong>${esc(m.motivo_anulacion)}</strong></div>` : ''}
       </div>`,
       footer: `<button class="btn btn-primary" data-close-modal>Cerrar</button>`
