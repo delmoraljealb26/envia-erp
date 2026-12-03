@@ -75,6 +75,12 @@
     const [y, m] = ym.split('-');
     return new Date(Number(y), Number(m) - 1, 2).toLocaleDateString('es-VE', { month: 'long', year: 'numeric' });
   }
+  function shortDate(d, opts) {
+    if (!d) return '—';
+    const dt = new Date(String(d).length <= 10 ? d + 'T12:00:00' : d);
+    if (isNaN(dt)) return String(d);
+    return dt.toLocaleDateString('es-VE', opts || { day: '2-digit', month: 'short' });
+  }
 
   /* ------------------------------- Iconos ------------------------------- */
   const ICONS = {
@@ -294,33 +300,35 @@
     const total = data.reduce((s, x) => s + Number(x.value), 0);
     const size = (opts && opts.size) || 190;
     const stroke = (opts && opts.stroke) || 26;
+    const format = (opts && opts.format) || usd;
     const r = (size - stroke) / 2;
     const c = 2 * Math.PI * r;
     let offset = 0;
     const circles = data.length ? data.map((s, i) => {
       const part = Number(s.value) / total;
       const dash = part * c;
-      const el = `<circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${s.color || PALETTE[i % PALETTE.length]}" stroke-width="${stroke}" stroke-dasharray="${dash} ${c - dash}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${size / 2} ${size / 2})" stroke-linecap="butt"><title>${esc(s.label)}: ${usd(s.value)}</title></circle>`;
+      const el = `<circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${s.color || PALETTE[i % PALETTE.length]}" stroke-width="${stroke}" stroke-dasharray="${dash} ${c - dash}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${size / 2} ${size / 2})" stroke-linecap="butt"><title>${esc(s.label)}: ${format(s.value)}</title></circle>`;
       offset += dash;
       return el;
     }).join('') : `<circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="#E8EDF5" stroke-width="${stroke}"/>`;
     const center = opts && opts.center !== false
       ? `<text x="50%" y="47%" text-anchor="middle" font-size="12" fill="#6B7C96" font-family="Inter, sans-serif">${esc(opts.centerLabel || 'TOTAL')}</text>
-         <text x="50%" y="61%" text-anchor="middle" font-size="19" font-weight="700" fill="#0F1E36" font-family="Sora, sans-serif">${usd(total)}</text>`
+         <text x="50%" y="61%" text-anchor="middle" font-size="19" font-weight="700" fill="#0F1E36" font-family="Sora, sans-serif">${format(total)}</text>`
       : '';
     return `<div class="donut-wrap">
       <div class="donut-chart" style="width:${size}px;height:${size}px">
         <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${circles}${center}</svg>
       </div>
-      <div class="donut-legend">${segments.map((s, i) => `<div class="legend-row"><span class="legend-dot" style="background:${s.color || PALETTE[i % PALETTE.length]}"></span><span class="legend-label">${esc(s.label)}</span><span class="legend-value">${usd(s.value)}</span><span class="legend-pct">${total ? ((Number(s.value) / total) * 100).toFixed(0) : 0}%</span></div>`).join('')}</div>
+      <div class="donut-legend">${segments.map((s, i) => `<div class="legend-row"><span class="legend-dot" style="background:${s.color || PALETTE[i % PALETTE.length]}"></span><span class="legend-label">${esc(s.label)}</span><span class="legend-value">${format(s.value)}</span><span class="legend-pct">${total ? ((Number(s.value) / total) * 100).toFixed(0) : 0}%</span></div>`).join('')}</div>
     </div>`;
   }
 
   function bars(rows, opts) {
     const max = Math.max(...rows.map((r) => Number(r.value) || 0), 1);
+    const format = (opts && opts.format) || usd;
     return `<div class="bars">${rows.map((r, i) => `
       <div class="bar-row">
-        <div class="bar-meta"><span>${esc(r.label)}</span><strong>${r.format === 'count' ? num(r.value, 0) : usd(r.value)}</strong></div>
+        <div class="bar-meta"><span>${esc(r.label)}</span><strong>${r.format === 'count' ? num(r.value, 0) : format(r.value)}</strong></div>
         <div class="bar-track"><span class="bar-fill" style="width:${Math.max(2, (Number(r.value) / max) * 100)}%;background:${r.color || PALETTE[i % PALETTE.length]}"></span></div>
         ${r.sub ? `<span class="bar-sub">${esc(r.sub)}</span>` : ''}
       </div>`).join('')}</div>`;
@@ -470,7 +478,7 @@
 
   NS.ui = {
     $, $$, esc, icon, IMG, PALETTE,    rate, currency, usd, bs, usdRaw, bsRaw, toBs, fromBs, money, moneyBoth, num, pct,
-    date, dateLong, dateTime, monthLabel,
+    date, dateLong, dateTime, monthLabel, shortDate,
     toast, modal, closeModal, closeAllModals, confirm, prompt, badge, toneFor,
     normalizeId, validId, validEmail, validPhone, idError,
     donut, bars, spark, empty, avatar, fileCard,

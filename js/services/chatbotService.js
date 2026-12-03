@@ -63,6 +63,10 @@
       label: 'Cuentas por Pagar', keywords: ['cuentas por pagar', 'cxp', 'proveedor', 'proveedores', 'factura de compra', 'facturas de compra', 'pago a proveedor', 'pagos a proveedores', 'retencion de iva', 'retención de iva'],
       knowledge: 'Cuentas por Pagar: gestiona proveedores, facturas de compra, retenciones de IVA/ISLR, pagos y antigüedad de saldos. Al registrar una factura se calculan retenciones y se genera el asiento de compra. Los pagos actualizan el saldo pendiente y dejan trazabilidad.'
     },
+    treasury: {
+      label: 'Tesorería y Bancos', keywords: ['tesoreria', 'tesorería', 'banco', 'bancos', 'kardex', 'conciliacion', 'conciliación', 'transferencia', 'zelle', 'usdt', 'caja', 'bandeja de apps', 'flujo de caja', 'disponibilidad'],
+      knowledge: 'Tesorería y Bancos: controla cuentas en VES, USD y USDT, caja y wallets. El Kardex es inmutable: los movimientos no se editan ni se eliminan; toda corrección se hace con anulación y reverso espejo. Los saldos solo los calcula el motor (PostgreSQL o motor local), nunca se escriben a mano. Cada movimiento confirmado genera su asiento contable automático y congela la tasa BCV aplicada. La bandeja de apps concentra pagos de clientes, comisiones en efectivo y retiros/liquidaciones de conductores; al aprobar se ingresa al Kardex. Las conciliaciones cierran períodos y bloquean fechas anteriores al corte. La disponibilidad neta real resta los fondos de terceros (wallets de clientes y saldos por liquidar de conductores) del saldo total de bancos.'
+    },
     audit: {
       label: 'Bitácora de Auditoría', keywords: ['auditoria', 'auditoría', 'bitacora', 'bitácora', 'quien modifico', 'quién modificó'],
       knowledge: 'Bitácora de Auditoría: registra quién modificó qué, cuándo y con qué usuario. Sirve para trazabilidad y revisión de operaciones.'
@@ -77,7 +81,7 @@
     }
   };
 
-  const MODULE_ORDER = ['dashboard', 'services', 'clients', 'drivers', 'partners', 'inventory', 'accounting', 'taxes', 'payables', 'audit', 'users', 'settings'];
+  const MODULE_ORDER = ['dashboard', 'services', 'clients', 'drivers', 'partners', 'inventory', 'accounting', 'taxes', 'payables', 'treasury', 'audit', 'users', 'settings'];
 
   let conversation = [];
   let widget = null;

@@ -4460,3 +4460,69 @@ html[data-theme="dark"] .envia-chat-composer { background: linear-gradient(180de
   .envia-chat-typing-dots i,
   .envia-chat-pill { transition: none !important; animation: none !important; }
 }
+
+/* =========================================================================
+   TESORERÍA Y BANCOS
+   ========================================================================= */
+.treasury-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.treasury-kpi { position: relative; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 13px 15px 14px; box-shadow: var(--shadow-sm); }
+.treasury-kpi::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--navy); }
+.treasury-kpi-ves::before { background: var(--navy); }
+.treasury-kpi-usd::before { background: var(--blue); }
+.treasury-kpi-total::before { background: var(--success); }
+.treasury-kpi-liab::before { background: var(--orange); }
+.treasury-kpi-net::before { background: var(--purple); }
+.treasury-kpi-label { display: flex; align-items: center; gap: 5px; font-size: 9px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-3); font-weight: 700; }
+.treasury-kpi-label svg { color: var(--orange); }
+.treasury-kpi strong { display: block; font-family: var(--font-head); font-size: 19px; font-weight: 700; letter-spacing: -.035em; margin: 5px 0 1px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.treasury-kpi small { display: block; font-size: 9.5px; color: var(--text-3); line-height: 1.35; }
+.treasury-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 12px; padding: 2px 18px 14px; }
+.treasury-filters .field { flex: 0 1 158px; min-width: 128px; }
+.treasury-filters .field-grow { flex: 1 1 220px; }
+.treasury-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.treasury-toolbar-pad { padding: 14px 18px; }
+.treasury-subtabs { display: flex; flex-wrap: wrap; gap: 5px; padding: 0 18px 12px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+.treasury-subtabs .tab { border: 1px solid var(--line); background: var(--surface-2); color: var(--text-2); border-radius: 8px; padding: 7px 12px; font-size: 10.5px; font-weight: 600; }
+.treasury-subtabs .tab.active { background: var(--navy); border-color: var(--navy); color: #fff; }
+.treasury-report-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 9px; padding: 0 18px 15px; }
+.treasury-report-card { display: flex; align-items: center; gap: 9px; text-align: left; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--text-2); font-size: 11px; font-weight: 600; transition: all var(--fast); }
+.treasury-report-card svg { color: var(--text-3); }
+.treasury-report-card:hover { border-color: var(--line-strong); background: var(--surface); transform: translateY(-1px); }
+.treasury-report-card.active { border-color: var(--orange); background: #FFF4EE; color: var(--navy); box-shadow: 0 0 0 1px rgba(240, 90, 36, .18); }
+.treasury-report-card.active svg { color: var(--orange); }
+.treasury-report-actions { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 7px; }
+.treasury-account-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 18px; padding: 11px 18px; background: var(--surface-2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 11px; color: var(--text-2); }
+.treasury-account-bar span { display: inline-flex; align-items: center; gap: 5px; }
+.treasury-account-bar strong { color: var(--ink); font-weight: 700; }
+.treasury-account-bar .pos,
+.pos { color: var(--success) !important; }
+.treasury-account-bar .neg,
+.neg { color: var(--danger) !important; }
+.treasury-kardex td { font-size: 10.5px; }
+.treasury-kardex tbody tr.is-void td { background: var(--danger-bg); opacity: .62; }
+.treasury-kardex tbody tr.is-void td:nth-child(4) strong { text-decoration: line-through; }
+.treasury-mini-list { display: flex; flex-direction: column; padding: 0 8px 8px; }
+.treasury-mini { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; padding: 8px 7px; border: 0; border-bottom: 1px solid #EEF2F8; background: none; text-align: left; border-radius: 8px; transition: background var(--fast); }
+.treasury-mini:hover { background: var(--surface-2); }
+.treasury-mini:last-child { border-bottom: 0; }
+.treasury-mini-ico { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; }
+.treasury-mini-ico.in { background: var(--success-bg); color: var(--success); }
+.treasury-mini-ico.out { background: var(--danger-bg); color: var(--danger); }
+.treasury-mini-main { min-width: 0; }
+.treasury-mini-main strong { display: block; font-size: 11px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.treasury-mini-main small { display: block; font-size: 9px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.treasury-mini-amt { font-size: 11px; font-weight: 700; white-space: nowrap; }
+.treasury-mini-amt.in { color: var(--success); }
+.treasury-mini-amt.out { color: var(--danger); }
+.trx-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 16px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+.trx-summary span { display: block; font-size: 8.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--text-3); font-weight: 700; }
+.trx-summary strong { display: block; font-size: 11.5px; color: var(--ink); font-weight: 600; }
+.detail-grid.treasury-detail { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; }
+.detail-grid.treasury-detail > div > span { display: block; font-size: 8.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--text-3); font-weight: 700; }
+.detail-grid.treasury-detail > div > strong { display: block; font-size: 11.5px; font-weight: 500; color: var(--ink); }
+.detail-grid.treasury-detail .field-full { grid-column: 1 / -1; }
+html[data-theme="dark"] .treasury-report-card.active { background: rgba(240, 90, 36, .16); color: var(--ink); }
+html[data-theme="dark"] .treasury-mini { border-bottom-color: var(--line); }
+@media (max-width: 1180px) { .treasury-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .treasury-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .treasury-filters .field { flex: 1 1 100%; } .trx-summary, .detail-grid.treasury-detail { grid-template-columns: 1fr; } }
+@media (max-width: 430px) { .treasury-kpis { grid-template-columns: 1fr; } }

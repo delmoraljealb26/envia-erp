@@ -280,15 +280,6 @@
    */
   async function start() {
     const result = await fetchBcvRate();
-    const finalRate = (result && result.rate) || getActiveRate();
-    const formatted = finalRate
-      ? finalRate.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 4 })
-      : '—';
-    const origen = result && result.ok
-      ? (result.cached ? ' · caché de sesión' : ' · DolarVZLA')
-      : ' · última tasa conocida';
-    console.log('Integración DolarVZLA BCV iniciada. Tasa actual: Bs ' + formatted + ' / USD' + origen);
-
     if (result && result.ok) {
       emit('envia:rate-updated', result);
     } else {

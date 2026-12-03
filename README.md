@@ -2,7 +2,8 @@
 
 ERP web para la operación venezolana de movilidad y delivery de **ENVIA**:
 servicios (carreras y encomiendas), maestros de clientes y conductores,
-contabilidad de partida doble, fiscalidad SENIAT, cuentas por pagar, retenciones,
+contabilidad de partida doble, fiscalidad SENIAT, cuentas por pagar, tesorería y
+bancos, retenciones,
 dashboard ejecutivo, centro de reportes imprimibles/Excel y control de acceso con
 roles y permisos granulares.
 
@@ -42,6 +43,9 @@ roles y permisos granulares.
   balance de comprobación, balance general y estado de resultados.
 - **Tributos & BCV**: tasa BCV, IVA, IGTF, UT, tarifas ISLR y comprobantes.
 - **Cuentas por pagar**: proveedores, facturas, pagos, retenciones y antigüedad.
+- **Tesorería y bancos**: disponibilidad multimoneda, bandeja de apps, Kardex
+  inmutable, transferencias con diferencial cambiario, reversos espejo,
+  conciliación con cierre de período y reportes de tesorería.
 - **Bitácora de auditoría**: trazabilidad de cambios por usuario, módulo y fecha.
 - **Usuarios del sistema**: roles base y personalizados con permisos por módulo,
   pestaña y acción; permisos personalizados por usuario.
@@ -176,8 +180,11 @@ La app funciona sin Supabase. Para habilitar la nube:
    El script crea tablas, índices, triggers, políticas RLS, los buckets
    `documentos-clientes`, `documentos-conductores` y `fotos-vehiculos`, y sus
    políticas de Storage.
-3. En **Configuración Supabase**, ingresa la URL del proyecto y la `anon key`.
-4. Prueba la conexión y usa **Sincronizar**.
+3. Ejecuta [`supabase/migrations/treasury_module.sql`](supabase/migrations/treasury_module.sql)
+   para habilitar el módulo de **Tesorería y Bancos** (tablas, cuentas contables,
+   RPCs, RLS y semillas). Es idempotente y debe correr **después** del esquema base.
+4. En **Configuración Supabase**, ingresa la URL del proyecto y la `anon key`.
+5. Prueba la conexión y usa **Sincronizar**.
 
 ### Rutas de archivos
 
@@ -213,11 +220,12 @@ se migran automáticamente para liberar espacio para la base de datos.
 
 ## Validación realizada
 
-- `node --check` sobre los 16 archivos JS.
-- Login y recorrido de los 12 módulos con los 4 roles base, sin errores de consola.
+- `node --check` sobre los archivos JS modificados.
+- Login y recorrido de los 13 módulos con los 4 roles base, sin errores de consola.
 - Alta/edición de cliente, servicio, factura y pago con asientos cuadrados.
 - Asignación de productos con descuento de stock, cartera del conductor y abonos.
 - Movimientos de negocios asociados y alertas documentales (vencido / por vencer).
+- Tesorería: movimiento manual con asiento automático, transferencia con diferencial cambiario, reverso espejo, aprobación de bandeja, conciliación con bloqueo de período y referencia duplicada rechazada.
 - Reportes por módulo, incluidos asociados e inventario; impresión y Excel disponibles; reportes personalizados por el administrador con tabla, columnas, filtro y orden.
 - Creación de roles y usuarios con permisos granulares; rechazo de acciones no permitidas.
 - Subida de documento con fallback local, migración a IndexedDB y persistencia tras recarga.
@@ -229,9 +237,10 @@ se migran automáticamente para liberar espacio para la base de datos.
 index.html
 css/styles.css
 js/app.js
-js/services/{store,supabaseService,exchangeRateService,sessionService,routerService,errorService,ocrService}.js
-js/modules/{login,ui,dashboard,clients,drivers,partners,inventory,services,accounting,taxes,payables,reports,audit,users,settings}.js
+js/services/{store,supabaseService,exchangeRateService,sessionService,routerService,treasuryService,errorService,ocrService}.js
+js/modules/{login,ui,dashboard,clients,drivers,partners,inventory,services,accounting,taxes,payables,treasury,reports,audit,users,settings}.js
 sql/supabase_schema.sql
+supabase/migrations/treasury_module.sql
 docs/constitution.md
 docs/manual_usuario.md
 manual.html

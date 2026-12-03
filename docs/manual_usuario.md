@@ -1,6 +1,6 @@
 # Manual de Usuario — ENVIA ERP
 
-**Versión:** 1.6.0 · **Fecha:** noviembre de 2026
+**Versión:** 1.7.0 · **Fecha:** diciembre de 2026
 
 **Para:** Usuarios del sistema ENVIA ERP
 **Cómo abrir:** Doble clic en `index.html` en Google Chrome
@@ -19,6 +19,7 @@
 8. [Cuentas por Pagar (proveedores y facturas)](#8-cuentas-por-pagar-proveedores-y-facturas)
 8.1 [Negocios Asociados](#81-negocios-asociados)
 8.2 [Tienda & Inventario del conductor](#82-tienda--inventario-del-conductor)
+8.3 [Tesorería y Bancos](#83-tesorería-y-bancos)
 9. [Bitácora de Auditoría](#9-bitacora-de-auditoria)
 10. [Usuarios del sistema](#10-usuarios-del-sistema)
 10.1 [Configuración del Sistema](#10-configuración-del-sistema)
@@ -422,6 +423,90 @@ La deuda aparece en la **Wallet del conductor** y puede descontarse de sus liqui
 
 ---
 
+## 8.3 Tesorería y Bancos
+
+**Tesorería y Bancos** controla la disponibilidad real de la empresa: bancos, caja, wallets y los fondos de terceros que la empresa custodia. Cada operación genera su **asiento contable automático** y queda en un **Kardex inmutable**: no se borran movimientos ni se editan saldos a mano.
+
+Se abre desde el menú lateral → **Finanzas → Tesorería y Bancos**. Tiene cinco pestañas: **Resumen**, **Bandeja Apps**, **Kardex y operaciones**, **Reportes** y **Mantenimientos**.
+
+![Tesorería y Bancos](../imagen/manual/17-tesoreria.png)
+
+### Resumen de disponibilidad
+1. **Saldo VES** y **Saldo USD** (con su equivalente en USDT) de las cuentas activas.
+2. **Equivalente total** en bolívares con la tasa BCV del día.
+3. **Pasivo de terceros:** dinero de clientes (wallet) y de conductores por liquidar. No es dinero libre de la empresa.
+4. **Disponibilidad neta real:** bancos menos fondos de terceros. Es lo que realmente puede usarse.
+
+Debajo verás la **posición por cuenta**, el **mix de métodos de pago** de los últimos 30 días y el **flujo de caja** por categoría.
+
+### Bandeja Apps (pre-tesorería)
+Concentra lo que todavía no es dinero en banco: pagos reportados por clientes, comisiones cobradas en efectivo y retiros o liquidaciones solicitadas por conductores.
+
+1. Filtra por tipo o estado y revisa monto, cuenta destino, referencia y solicitante.
+2. Pulsa el check para **aprobar e ingresar al Kardex**: se crea el movimiento confirmado y su asiento contable.
+3. Usa **Rechazar** para las solicitudes inválidas; quedan en el historial con su motivo y no afectan saldos.
+
+> La aprobación es irreversible. Si hubo un error, corrige con una anulación y su reverso espejo.
+
+### Kardex y operaciones
+El Kardex es el libro cronológico de cada cuenta. Filtra por cuenta, fechas, tipo, origen, estado y texto libre. Cada línea muestra **saldo anterior** y **saldo posterior**, calculados solo por el motor de tesorería.
+
+#### Registrar un movimiento manual
+1. Pulsa **Movimiento** y elige **Entrada** (ingreso) o **Salida** (egreso).
+2. Selecciona cuenta bancaria, concepto, método de pago, fecha de operación y fecha valor.
+3. Escribe el monto y revisa la **tasa BCV aplicada**. La pantalla muestra el equivalente en USD y VES y el efecto exacto en la cuenta.
+4. Si el método tiene comisión o IGTF, el sistema los calcula: en una entrada reducen el depósito neto; en una salida aumentan el egreso.
+5. Opcional: referencia, tercero (cliente, conductor, proveedor o interno) y descripción. Pulsa **Registrar movimiento**.
+
+#### Transferencias y cambio de divisas
+1. Elige cuenta origen y destino, fecha, tasa BCV y monto a debitar.
+2. El monto a acreditar se calcula automáticamente; puedes ajustarlo si el banco aplicó otra tasa. La ventana muestra el **diferencial cambiario** (ganancia o pérdida).
+3. Agrega comisiones de origen y destino si existen y pulsa **Ejecutar transferencia**.
+
+La salida y la entrada se registran de forma atómica y vinculadas por un mismo grupo; el diferencial se contabiliza como ingreso o gasto financiero.
+
+#### Anular con reverso espejo
+Ningún movimiento se elimina. Abre la fila y usa el icono de anulación: escribe el motivo y el sistema marca el original como **ANULADO** y crea el movimiento contrario por el mismo monto, con su propio asiento contable. El historial se conserva completo.
+
+#### Conciliación bancaria y cierre de período
+1. En el Kardex pulsa **Conciliar**, elige la fecha de corte y escribe el saldo según el estado de cuenta del banco.
+2. La ventana muestra la diferencia y su causa (falta registrar un ingreso o un egreso). Puedes crear el **ajuste por diferencia** sin salir del flujo.
+3. Guarda con estado **ABIERTA** mientras revisas o **CERRADA** para cerrar el período.
+
+> Con una conciliación **CERRADA** no se pueden registrar ni anular movimientos con fecha igual o anterior al corte. Para corregir, registra una nueva conciliación que reabra el período.
+
+### Reportes de tesorería
+Todas las salidas se exportan a **CSV**, **Excel** y se imprimen o guardan como PDF:
+
+| Reporte | Qué responde |
+|---------|--------------|
+| Estado de cuenta / Kardex | Movimientos y saldos de una cuenta en el período. |
+| Posición consolidada | Saldo por cuenta y su equivalente en VES. |
+| Disponibilidad vs. terceros | Cuánto del saldo pertenece a clientes y conductores. |
+| Flujo de caja | Entradas, salidas y neto por categoría. |
+| Conciliación bancaria | Saldo libro, saldo banco, diferencia y estado. |
+| Mix de métodos de pago | Operaciones y volumen por método. |
+| Costo financiero e impositivo | Comisiones bancarias e IGTF del período. |
+| Exposición cambiaria | Diferencial generado por transferencias y cambios. |
+| Liquidación a conductores | Solicitudes aprobadas y tiempo promedio de pago. |
+
+### Mantenimientos
+Catálogos que alimentan las operaciones:
+
+- **Bancos:** nombre, código Sudeban y país.
+- **Cuentas bancarias:** alias, número, moneda, tipo y cuenta contable asociada.
+- **Métodos de pago:** comisión, IGTF, referencia y comprobante obligatorios.
+- **Conceptos:** tipo (entrada, salida o ambos), categoría de flujo, cuenta contable y aprobación requerida.
+- **Tasas de cambio:** histórico de tasas BCV y manuales.
+
+Los registros con historial **no se eliminan**: se activan o inactivan. Una cuenta inactiva deja de aparecer en operaciones nuevas pero conserva su Kardex. El saldo inicial de una cuenta solo puede editarse mientras no tenga movimientos.
+
+Con Supabase configurado aparece **Publicar catálogos a Supabase**; sin conexión, la tesorería opera igual en modo local.
+
+> **Permisos:** SuperAdmin, Contador / Fiscal y Tesorero / Cuentas por Pagar pueden operar. El rol Auditor / Operaciones solo consulta. Las acciones se controlan por pestaña: crear, editar, aprobar, anular, conciliar, exportar, imprimir y reportes.
+
+---
+
 ## 9. Bitácora de Auditoría
 
 Esta sección registra todo lo que se hace en el sistema para tener un control de quién modificó qué.
@@ -627,6 +712,7 @@ Los usuarios con permiso de escritura y de **Centro de reportes** pueden crear l
 | Cuentas por Pagar | Facturas de compra, antigüedad de saldos, maestro de proveedores y liquidaciones a conductores. |
 | Negocios Asociados | Cartera de comisiones, recaudaciones y movimientos por negocio. |
 | Tienda & Inventario | Catálogo, stock, valor del inventario y financiamientos a conductores. |
+| Tesorería y Bancos | Estado de cuenta, posición consolidada, disponibilidad vs. terceros, flujo de caja, conciliación, mix de métodos, costo financiero, exposición cambiaria y liquidaciones. |
 | Bitácora de Auditoría | Bitácora completa, actividad por usuario y eventos por módulo. |
 | Usuarios del sistema | Usuarios y roles, roles y permisos, matriz de permisos. |
 | Configuración | Parámetros del sistema, almacenamiento y tasa BCV. |
@@ -649,6 +735,9 @@ Los usuarios con permiso de escritura y de **Centro de reportes** pueden crear l
 10. **Los documentos vencidos inactivan al conductor:** Si un documento obligatorio vence, no se le pueden asignar servicios hasta actualizarlo.
 11. **La tienda descuenta inventario y genera cartera:** Cada producto asignado crea una cuenta por cobrar al conductor y su asiento contable.
 12. **Los negocios asociados tienen cartera propia:** Las comisiones por cobrar y las recaudaciones por pagar se controlan por separado de los proveedores.
+13. **El Kardex de tesorería es inmutable:** No se borran movimientos ni se editan saldos; toda corrección se hace con anulación y reverso espejo, que también genera asiento contable.
+14. **Un período conciliado y cerrado queda bloqueado:** No se registran ni anulan movimientos con fecha igual o anterior al corte hasta reabrir la conciliación.
+15. **La disponibilidad neta no es el saldo del banco:** Al saldo de bancos se le restan los fondos de clientes y conductores que la empresa solo custodia.
 
 ---
 

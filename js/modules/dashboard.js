@@ -41,8 +41,8 @@
       days.push({
         day,
         total,
-        label: new Date(day + 'T12:00:00').toLocaleDateString('es-VE', { day: '2-digit' }),
-        dow: new Date(day + 'T12:00:00').toLocaleDateString('es-VE', { weekday: 'short' })
+        label: ui.shortDate(day, { day: '2-digit' }),
+        dow: ui.shortDate(day, { weekday: 'short' })
       });
     }
     const maxDay = Math.max(...days.map((d) => d.total), 1);
@@ -71,8 +71,8 @@
     const lowStock = db.products.filter((p) => p.activo && p.stock <= p.stock_min).slice(0, 4);
     const topPartners = db.partners.filter((p) => p.saldo_por_cobrar_usd > 0).sort((a, b) => b.saldo_por_cobrar_usd - a.saldo_por_cobrar_usd).slice(0, 4);
 
-    const startLabel = new Date(periodStart + 'T12:00:00').toLocaleDateString('es-VE', { day: '2-digit', month: 'short' });
-    const endLabel = new Date(todayKey + 'T12:00:00').toLocaleDateString('es-VE', { day: '2-digit', month: 'short', year: 'numeric' });
+    const startLabel = ui.shortDate(periodStart);
+    const endLabel = ui.shortDate(todayKey, { day: '2-digit', month: 'short', year: 'numeric' });
 
     /* Métodos de pago */
     const payMethods = {};
@@ -100,7 +100,7 @@
       if (diff === 1) return { label: 'Mañana', tone: 'soon', days: 1 };
       if (diff <= 7) return { label: 'En ' + diff + ' d', tone: 'soon', days: diff };
       return {
-        label: new Date(date + 'T12:00:00').toLocaleDateString('es-VE', { day: '2-digit', month: 'short' }),
+        label: ui.shortDate(date),
         tone: '',
         days: diff
       };

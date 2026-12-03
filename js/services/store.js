@@ -82,7 +82,10 @@
     cobrar: 'Registrar cobros',
     movimientos: 'Registrar movimientos',
     asignar: 'Asignar productos / financiar',
-    roles: 'Administrar roles y permisos'
+    roles: 'Administrar roles y permisos',
+    aprobar: 'Aprobar operaciones',
+    anular: 'Anular con reverso',
+    conciliar: 'Conciliar y cerrar períodos'
   };
 
   const PERMISSION_CATALOG = {
@@ -139,6 +142,17 @@
       ],
       actions: ['ver', 'crear', 'editar', 'eliminar', 'pagar', 'exportar', 'imprimir', 'reportes']
     },
+    treasury: {
+      label: 'Tesorería y Bancos', group: 'Finanzas', icon: 'bank',
+      tabs: [
+        { id: 'resumen', label: 'Resumen' },
+        { id: 'bandeja', label: 'Bandeja Apps' },
+        { id: 'kardex', label: 'Kardex y operaciones' },
+        { id: 'reportes', label: 'Reportes' },
+        { id: 'mantenimiento', label: 'Mantenimientos' }
+      ],
+      actions: ['ver', 'crear', 'editar', 'aprobar', 'anular', 'conciliar', 'exportar', 'imprimir', 'reportes']
+    },
     audit: {
       label: 'Bitácora de Auditoría', group: 'Sistema', icon: 'activity',
       tabs: [], actions: ['ver', 'exportar', 'imprimir', 'reportes']
@@ -187,23 +201,23 @@
         id: 'role_contador', nombre: 'Contador / Fiscal', icono: 'book', admin: false, sistema: true,
         descripcion: 'Contabilidad, tributos, libros SENIAT, cuentas por pagar y maestros.',
         permisos: permissionsForModules(
-          ['dashboard', 'services', 'clients', 'drivers', 'partners', 'inventory', 'accounting', 'taxes', 'payables'],
-          ['ver', 'crear', 'editar', 'eliminar', 'exportar', 'imprimir', 'reportes', 'documentos', 'liquidar', 'pagar', 'cobrar', 'movimientos', 'asignar', 'billetera']
+          ['dashboard', 'services', 'clients', 'drivers', 'partners', 'inventory', 'accounting', 'taxes', 'payables', 'treasury'],
+          ['ver', 'crear', 'editar', 'eliminar', 'exportar', 'imprimir', 'reportes', 'documentos', 'liquidar', 'pagar', 'cobrar', 'movimientos', 'asignar', 'billetera', 'aprobar', 'anular', 'conciliar']
         )
       },
       {
         id: 'role_tesorero', nombre: 'Tesorero / Cuentas por Pagar', icono: 'wallet', admin: false, sistema: true,
         descripcion: 'Pagos, proveedores, liquidaciones, maestros y consulta tributaria.',
         permisos: permissionsForModules(
-          ['dashboard', 'services', 'clients', 'drivers', 'partners', 'inventory', 'payables', 'taxes'],
-          ['ver', 'crear', 'editar', 'eliminar', 'exportar', 'imprimir', 'reportes', 'documentos', 'liquidar', 'pagar', 'cobrar', 'movimientos', 'asignar', 'billetera']
+          ['dashboard', 'services', 'clients', 'drivers', 'partners', 'inventory', 'payables', 'taxes', 'treasury'],
+          ['ver', 'crear', 'editar', 'eliminar', 'exportar', 'imprimir', 'reportes', 'documentos', 'liquidar', 'pagar', 'cobrar', 'movimientos', 'asignar', 'billetera', 'aprobar', 'anular', 'conciliar']
         )
       },
       {
         id: 'role_auditor', nombre: 'Auditor / Operaciones', icono: 'eye', admin: false, sistema: true,
         descripcion: 'Consulta de todos los módulos financieros y operativos en modo solo lectura.',
         permisos: permissionsForModules(
-          ['dashboard', 'services', 'clients', 'drivers', 'partners', 'inventory', 'accounting', 'taxes', 'payables'],
+          ['dashboard', 'services', 'clients', 'drivers', 'partners', 'inventory', 'accounting', 'taxes', 'payables', 'treasury'],
           ['ver', 'exportar', 'imprimir', 'reportes']
         )
       }
@@ -378,6 +392,13 @@
     }
   ];
 
+  const DEFAULT_SYSTEM_PARAMS = [
+    { key: 'tarifa_plana_semanal_usd', label: 'Tarifa plana semanal por conductor', value: '10', tipo: 'monto', module: 'drivers', descripcion: 'Monto fijo descontado de la wallet del conductor cada semana.' },
+    { key: 'comision_nivel_zafiro_pct', label: 'Comisión nivel Zafiro', value: '5', tipo: 'porcentaje', module: 'drivers', descripcion: 'Porcentaje descontado al conductor Zafiro por cada servicio.' },
+    { key: 'comision_nivel_esmeralda_pct', label: 'Comisión nivel Esmeralda', value: '10', tipo: 'porcentaje', module: 'drivers', descripcion: 'Porcentaje descontado al conductor Esmeralda por cada servicio.' },
+    { key: 'comision_nivel_diamante_pct', label: 'Comisión nivel Diamante', value: '15', tipo: 'porcentaje', module: 'drivers', descripcion: 'Porcentaje descontado al conductor Diamante por cada servicio.' }
+  ];
+
   const ACCOUNTS = [
     { codigo: '1', nombre: 'ACTIVOS', nivel: 'Grupo', naturaleza: 'Deudora', moneda: 'VES' },
     { codigo: '1.1', nombre: 'Activo Corriente', nivel: 'Subgrupo', naturaleza: 'Deudora', moneda: 'VES' },
@@ -386,6 +407,9 @@
     { codigo: '1.1.1.02', nombre: 'Banco Mercantil · Cta. Corriente VES', nivel: 'Cuenta de Movimiento', naturaleza: 'Deudora', moneda: 'VES' },
     { codigo: '1.1.1.03', nombre: 'Banco Banesco · Cta. Corriente USD', nivel: 'Cuenta de Movimiento', naturaleza: 'Deudora', moneda: 'USD' },
     { codigo: '1.1.1.04', nombre: 'Pago Móvil / Caja Chica', nivel: 'Cuenta de Movimiento', naturaleza: 'Deudora', moneda: 'VES' },
+    { codigo: '1.1.1.05', nombre: 'Banco Binance · Wallet USDT', nivel: 'Cuenta de Movimiento', naturaleza: 'Deudora', moneda: 'USD' },
+    { codigo: '1.1.1.06', nombre: 'Caja Efectivo USD', nivel: 'Cuenta de Movimiento', naturaleza: 'Deudora', moneda: 'USD' },
+    { codigo: '1.1.1.07', nombre: 'Banco Banesco · Cta. Corriente VES', nivel: 'Cuenta de Movimiento', naturaleza: 'Deudora', moneda: 'VES' },
     { codigo: '1.1.2', nombre: 'Cuentas por Cobrar', nivel: 'Rubro', naturaleza: 'Deudora', moneda: 'VES' },
     { codigo: '1.1.2.01', nombre: 'Cuentas por Cobrar Clientes', nivel: 'Cuenta de Movimiento', naturaleza: 'Deudora', moneda: 'VES' },
     { codigo: '1.1.2.02', nombre: 'Cuentas por Cobrar Conductores', nivel: 'Cuenta de Movimiento', naturaleza: 'Deudora', moneda: 'VES' },
@@ -423,6 +447,8 @@
     { codigo: '4.1.3.01', nombre: 'Comisión Neta ENVIA', nivel: 'Cuenta de Movimiento', naturaleza: 'Acreedora', moneda: 'VES' },
     { codigo: '4.2', nombre: 'Otros Ingresos', nivel: 'Subgrupo', naturaleza: 'Acreedora', moneda: 'VES' },
     { codigo: '4.2.1.01', nombre: 'Ingresos por Publicidad', nivel: 'Cuenta de Movimiento', naturaleza: 'Acreedora', moneda: 'VES' },
+    { codigo: '4.2.1.04', nombre: 'Diferencial Cambiario (Ganancia)', nivel: 'Cuenta de Movimiento', naturaleza: 'Acreedora', moneda: 'VES' },
+    { codigo: '4.2.1.05', nombre: 'Otros Ingresos y Ajustes', nivel: 'Cuenta de Movimiento', naturaleza: 'Acreedora', moneda: 'VES' },
     { codigo: '5', nombre: 'COSTOS', nivel: 'Grupo', naturaleza: 'Deudora', moneda: 'VES' },
     { codigo: '5.1', nombre: 'Costos de Flota', nivel: 'Subgrupo', naturaleza: 'Deudora', moneda: 'VES' },
     { codigo: '5.1.1', nombre: 'Costos de Conductores', nivel: 'Rubro', naturaleza: 'Deudora', moneda: 'VES' },
@@ -442,6 +468,8 @@
     { codigo: '6.1.2.04', nombre: 'Honorarios Profesionales', nivel: 'Cuenta de Movimiento', naturaleza: 'Deudora', moneda: 'VES' },
     { codigo: '6.1.2.05', nombre: 'Gastos Bancarios', nivel: 'Cuenta de Movimiento', naturaleza: 'Deudora', moneda: 'VES' },
     { codigo: '6.1.2.06', nombre: 'Repuestos, Lubricantes y Mantenimiento', nivel: 'Cuenta de Movimiento', naturaleza: 'Deudora', moneda: 'VES' },
+    { codigo: '6.1.2.07', nombre: 'Diferencial Cambiario (Pérdida)', nivel: 'Cuenta de Movimiento', naturaleza: 'Deudora', moneda: 'VES' },
+    { codigo: '6.1.2.08', nombre: 'Gastos Operativos Diversos', nivel: 'Cuenta de Movimiento', naturaleza: 'Deudora', moneda: 'VES' },
     /* --- Negocios asociados, tienda del conductor e inventario --- */
     { codigo: '1.1.2.03', nombre: 'Cuentas por Cobrar Negocios Asociados', nivel: 'Cuenta de Movimiento', naturaleza: 'Deudora', moneda: 'VES' },
     { codigo: '1.1.6', nombre: 'Inventario de Artículos', nivel: 'Rubro', naturaleza: 'Deudora', moneda: 'VES' },
@@ -1012,6 +1040,15 @@
       driverPlans: [],
       driverEvents: [],
       customReports: [],
+      banks: [],
+      bankAccounts: [],
+      paymentMethods: [],
+      treasuryConcepts: [],
+      exchangeRates: [],
+      bankMovements: [],
+      treasuryQueue: [],
+      bankReconciliations: [],
+      treasuryAuditLogs: [],
       accounts: clone(ACCOUNTS),
       accountingRules: clone(DEFAULT_RULES).map((r) => ({ ...r, id: 'rule_' + r.evento, updated_at: stamp() })),
       entries: [],
@@ -1525,13 +1562,7 @@
 
     // Parámetros por defecto de mantenimiento del sistema (si no existen).
     if (!Array.isArray(db.systemParams)) { db.systemParams = []; changed = true; }
-    const defaultParams = [
-      { key: 'tarifa_plana_semanal_usd', label: 'Tarifa plana semanal por conductor', value: '10', tipo: 'monto', module: 'drivers', descripcion: 'Monto fijo descontado de la wallet del conductor cada semana.' },
-      { key: 'comision_nivel_zafiro_pct', label: 'Comisión nivel Zafiro', value: '5', tipo: 'porcentaje', module: 'drivers', descripcion: 'Porcentaje descontado al conductor Zafiro por cada servicio.' },
-      { key: 'comision_nivel_esmeralda_pct', label: 'Comisión nivel Esmeralda', value: '10', tipo: 'porcentaje', module: 'drivers', descripcion: 'Porcentaje descontado al conductor Esmeralda por cada servicio.' },
-      { key: 'comision_nivel_diamante_pct', label: 'Comisión nivel Diamante', value: '15', tipo: 'porcentaje', module: 'drivers', descripcion: 'Porcentaje descontado al conductor Diamante por cada servicio.' }
-    ];
-    defaultParams.forEach((dp) => {
+    DEFAULT_SYSTEM_PARAMS.forEach((dp) => {
       if (!db.systemParams.some((p) => p.key === dp.key)) {
         db.systemParams.push({ ...dp, created_at: stamp(), updated_at: stamp() });
         changed = true;
@@ -1583,7 +1614,7 @@
 
     // Blindaje permanente: las colecciones nuevas deben existir en cualquier
     // instalación, incluso si la versión de esquema ya está actualizada.
-    ['systemParams', 'apiIntegrations', 'driverPlans', 'driverEvents', 'customReports'].forEach((key) => {
+    ['systemParams', 'apiIntegrations', 'driverPlans', 'driverEvents', 'customReports', 'banks', 'bankAccounts', 'paymentMethods', 'treasuryConcepts', 'exchangeRates', 'bankMovements', 'treasuryQueue', 'bankReconciliations', 'treasuryAuditLogs'].forEach((key) => {
       if (!Array.isArray(db[key])) { db[key] = []; migrated = true; }
     });
     // Normaliza la tarifa del conductor (fija o porcentual) en bases existentes.
@@ -1593,13 +1624,7 @@
 
     if (currentVersion < targetVersion) {
       // Parámetros de mantenimiento por defecto
-      const defaultParams = [
-        { key: 'tarifa_plana_semanal_usd', label: 'Tarifa plana semanal por conductor', value: '10', tipo: 'monto', module: 'drivers', descripcion: 'Monto fijo descontado de la wallet del conductor cada semana.' },
-        { key: 'comision_nivel_zafiro_pct', label: 'Comisión nivel Zafiro', value: '5', tipo: 'porcentaje', module: 'drivers', descripcion: 'Porcentaje descontado al conductor Zafiro por cada servicio.' },
-        { key: 'comision_nivel_esmeralda_pct', label: 'Comisión nivel Esmeralda', value: '10', tipo: 'porcentaje', module: 'drivers', descripcion: 'Porcentaje descontado al conductor Esmeralda por cada servicio.' },
-        { key: 'comision_nivel_diamante_pct', label: 'Comisión nivel Diamante', value: '15', tipo: 'porcentaje', module: 'drivers', descripcion: 'Porcentaje descontado al conductor Diamante por cada servicio.' }
-      ];
-      defaultParams.forEach((dp) => {
+      DEFAULT_SYSTEM_PARAMS.forEach((dp) => {
         if (!db.systemParams.some((p) => p.key === dp.key)) {
           db.systemParams.push({ ...dp, created_at: stamp(), updated_at: stamp() });
           migrated = true;
@@ -1713,7 +1738,7 @@
       return { modules: ['*'], write: true, tabs: '*', actions: '*', permissions: perms };
     }
     const modules = Object.keys(PERMISSION_CATALOG).filter((m) => !!modulePermission(perms, m));
-    const writeActions = ['crear', 'editar', 'eliminar', 'billetera', 'documentos', 'liquidar', 'pagar', 'roles'];
+    const writeActions = ['crear', 'editar', 'eliminar', 'billetera', 'documentos', 'liquidar', 'pagar', 'roles', 'aprobar', 'anular', 'conciliar', 'movimientos'];
     const write = modules.some((m) => writeActions.some((a) => hasAction(perms, m, a)));
     return { modules, write, tabs: perms, actions: perms, permissions: perms };
   }

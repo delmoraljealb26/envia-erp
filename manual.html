@@ -153,7 +153,7 @@
       <aside class="manual-sidebar">
         <div class="manual-sidebar-head">
           <h3>Contenido del Manual</h3>
-          <p>Guía paso a paso para operar ENVIA ERP: clientes, conductores, servicios, contabilidad, tributos y cuentas por pagar.</p>
+          <p>Guía paso a paso para operar ENVIA ERP: clientes, conductores, servicios, contabilidad, tributos, cuentas por pagar y tesorería.</p>
         </div>
         <div class="manual-search">
           <input type="text" id="manual-search" placeholder="Buscar en el manual...">
@@ -668,6 +668,131 @@
           <div class="note info"><strong>Productos demo:</strong> Bolso Delivery $80 · Franela manga larga tipo chemis $25 · Casco personalizado $50 · Seguro RCV $25 · Chaqueta cortaviento $50 · Portacelular $25.</div>
         </section>
 
+        <!-- 8.3. Tesorería y Bancos -->
+        <section class="manual-section" id="sec-8-3" data-nav="8.3">
+          <div class="section-head">
+            <span class="section-kicker"><span class="num">8.3</span> Tesorería y Bancos</span>
+            <h1 class="section-title">Bancos, caja y wallets con Kardex inmutable</h1>
+            <p class="section-sub">Control multimoneda de la disponibilidad real de la empresa: bancos, caja, wallets y pasivos de terceros, con conciliación, cierres de período y asiento contable automático en cada operación.</p>
+          </div>
+
+          <div class="step-card">
+            <div class="step-head"><span class="step-badge">1</span><h2 class="step-title">Resumen de disponibilidad</h2></div>
+            <div class="step-body">
+              En <b>Finanzas → Tesorería y Bancos</b> → <b>Resumen</b> ves cinco indicadores:
+              <ul class="step-list">
+                <li><span class="ord">1</span><span class="txt"><b>Saldo VES</b> y <b>Saldo USD</b> (con su equivalente en USDT) sumando las cuentas activas.</span></li>
+                <li><span class="ord">2</span><span class="txt"><b>Equivalente total</b> en bolívares, convertido con la tasa BCV del día.</span></li>
+                <li><span class="ord">3</span><span class="txt"><b>Pasivo de terceros:</b> dinero de clientes (wallet) y de conductores (por liquidar) que la empresa custodia pero no le pertenece.</span></li>
+                <li><span class="ord">4</span><span class="txt"><b>Disponibilidad neta real:</b> bancos menos fondos de terceros. Es el monto que realmente puede usarse.</span></li>
+              </ul>
+              Debajo se muestran la <b>posición por cuenta</b>, el <b>mix de métodos de pago</b> de los últimos 30 días y el <b>flujo de caja</b> por categoría.
+            </div>
+          </div>
+
+          <div class="step-card">
+            <div class="step-head"><span class="step-badge">2</span><h2 class="step-title">Bandeja de apps (pre-tesorería)</h2></div>
+            <div class="step-body">
+              La <b>Bandeja Apps</b> concentra las solicitudes que todavía no son dinero en banco: pagos reportados por clientes, comisiones cobradas en efectivo y retiros o liquidaciones solicitadas por conductores.
+              <ul class="step-list">
+                <li><span class="ord">1</span><span class="txt">Filtra por tipo o estado y revisa monto, cuenta destino, referencia y solicitante.</span></li>
+                <li><span class="ord">2</span><span class="txt">Pulsa el check para <b>aprobar e ingresar al Kardex</b>. La solicitud se convierte en un movimiento confirmado y se genera su asiento contable.</span></li>
+                <li><span class="ord">3</span><span class="txt">Usa <b>Rechazar</b> para las solicitudes inválidas: quedan en el historial con su motivo, sin afectar saldos.</span></li>
+              </ul>
+              <b>La aprobación es irreversible.</b> Si hubo un error, corrige después con una anulación y su reverso espejo.
+            </div>
+          </div>
+
+          <div class="step-card">
+            <div class="step-head"><span class="step-badge">3</span><h2 class="step-title">Kardex y operaciones</h2></div>
+            <div class="step-body">
+              El <b>Kardex</b> es el libro cronológico de cada cuenta. Filtra por cuenta, fechas, tipo, origen, estado y texto libre. Cada línea muestra el saldo anterior y el saldo posterior; esos saldos <b>solo los calcula el sistema</b> y no se editan a mano.
+            </div>
+          </div>
+
+          <div class="step-card">
+            <div class="step-head"><span class="step-badge">4</span><h2 class="step-title">Registrar un movimiento manual</h2></div>
+            <div class="step-body">
+              <ul class="step-list">
+                <li><span class="ord">1</span><span class="txt">Pulsa <b>Movimiento</b> y elige la operación: <b>Entrada</b> (ingreso) o <b>Salida</b> (egreso).</span></li>
+                <li><span class="ord">2</span><span class="txt">Selecciona cuenta bancaria, concepto, método de pago, fecha de operación y fecha valor.</span></li>
+                <li><span class="ord">3</span><span class="txt">Escribe el monto y verifica la <b>tasa BCV aplicada</b>. El sistema muestra el equivalente en USD y VES y el efecto exacto en la cuenta.</span></li>
+                <li><span class="ord">4</span><span class="txt">Si el método tiene comisión o IGTF, el sistema los calcula automáticamente. En una entrada reducen el depósito neto; en una salida aumentan el egreso.</span></li>
+                <li><span class="ord">5</span><span class="txt">Opcional: referencia, tercero (cliente, conductor, proveedor o interno) y descripción. Pulsa <b>Registrar movimiento</b>.</span></li>
+              </ul>
+              Al confirmar se crea el asiento contable automático contra la cuenta contable asociada al concepto.
+            </div>
+          </div>
+
+          <div class="step-card">
+            <div class="step-head"><span class="step-badge">5</span><h2 class="step-title">Transferencias y cambio de divisas</h2></div>
+            <div class="step-body">
+              Usa <b>Transferencia</b> para mover dinero entre cuentas propias, incluso de distinta moneda.
+              <ul class="step-list">
+                <li><span class="ord">1</span><span class="txt">Elige cuenta origen y destino, fecha, tasa BCV y monto a debitar.</span></li>
+                <li><span class="ord">2</span><span class="txt">El monto a acreditar se calcula solo; puedes ajustarlo si el banco aplicó otra tasa. La pantalla muestra el <b>diferencial cambiario</b> (ganancia o pérdida).</span></li>
+                <li><span class="ord">3</span><span class="txt">Agrega comisiones de origen y destino si existen y pulsa <b>Ejecutar transferencia</b>.</span></li>
+              </ul>
+              La salida y la entrada se registran de forma atómica, vinculadas por un mismo grupo, y el diferencial se contabiliza como ingreso o gasto financiero.
+            </div>
+          </div>
+
+          <div class="step-card">
+            <div class="step-head"><span class="step-badge">6</span><h2 class="step-title">Anular con reverso espejo</h2></div>
+            <div class="step-body">
+              Ningún movimiento se elimina. Para corregir, abre la fila y usa el icono de anulación: el sistema pide el motivo, marca el original como <b>ANULADO</b> y crea un movimiento contrario por el mismo monto, con su propio asiento contable. El historial y la trazabilidad se conservan completos.
+            </div>
+          </div>
+
+          <div class="step-card">
+            <div class="step-head"><span class="step-badge">7</span><h2 class="step-title">Conciliación bancaria y cierre de período</h2></div>
+            <div class="step-body">
+              <ul class="step-list">
+                <li><span class="ord">1</span><span class="txt">En el Kardex pulsa <b>Conciliar</b>, elige la fecha de corte y escribe el saldo según el estado de cuenta del banco.</span></li>
+                <li><span class="ord">2</span><span class="txt">La ventana muestra la diferencia y su causa: falta registrar un ingreso o un egreso. Puedes crear el <b>ajuste por diferencia</b> sin salir del flujo.</span></li>
+                <li><span class="ord">3</span><span class="txt">Guarda con estado <b>ABIERTA</b> mientras revisas, o <b>CERRADA</b> para cerrar el período.</span></li>
+              </ul>
+              <div class="note warn"><strong>Período cerrado:</strong> con una conciliación CERRADA no se pueden registrar ni anular movimientos con fecha igual o anterior al corte. Reabre el período desde una nueva conciliación si necesitas corregir.</div>
+            </div>
+          </div>
+
+          <div class="step-card">
+            <div class="step-head"><span class="step-badge">8</span><h2 class="step-title">Reportes de tesorería</h2></div>
+            <div class="step-body">
+              La pestaña <b>Reportes</b> incluye nueve salidas, todas con <b>CSV</b>, <b>Excel</b> e <b>impresión / PDF</b>:
+              <table class="data-table">
+                <thead><tr><th>Reporte</th><th>Qué responde</th></tr></thead>
+                <tbody>
+                  <tr><td>Estado de cuenta / Kardex</td><td>Movimientos y saldos de una cuenta en el período.</td></tr>
+                  <tr><td>Posición consolidada</td><td>Saldo por cuenta y su equivalente en VES.</td></tr>
+                  <tr><td>Disponibilidad vs. terceros</td><td>Cuánto del saldo pertenece a clientes y conductores.</td></tr>
+                  <tr><td>Flujo de caja</td><td>Entradas, salidas y neto por categoría.</td></tr>
+                  <tr><td>Conciliación bancaria</td><td>Saldo libro, saldo banco, diferencia y estado.</td></tr>
+                  <tr><td>Mix de métodos de pago</td><td>Operaciones y volumen por método.</td></tr>
+                  <tr><td>Costo financiero e impositivo</td><td>Comisiones bancarias e IGTF del período.</td></tr>
+                  <tr><td>Exposición cambiaria</td><td>Diferencial generado por transferencias y cambios.</td></tr>
+                  <tr><td>Liquidación a conductores</td><td>Solicitudes aprobadas y tiempo promedio de pago.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="step-card">
+            <div class="step-head"><span class="step-badge">9</span><h2 class="step-title">Mantenimientos</h2></div>
+            <div class="step-body">
+              Aquí se administran los catálogos que usan las operaciones: <b>Bancos</b> (código Sudeban y país), <b>Cuentas bancarias</b> (alias, número, moneda, tipo y cuenta contable), <b>Métodos de pago</b> (comisión, IGTF, referencia y comprobante obligatorios), <b>Conceptos</b> (tipo, categoría de flujo, cuenta contable y aprobación) y <b>Tasas de cambio</b>.
+              <ul class="step-list">
+                <li><span class="ord">1</span><span class="txt">Los registros con historial <b>no se eliminan</b>: se activan o inactivan. Una cuenta inactiva deja de aparecer en las operaciones nuevas, pero conserva su Kardex.</span></li>
+                <li><span class="ord">2</span><span class="txt">El saldo inicial de una cuenta solo puede editarse mientras no tenga movimientos.</span></li>
+                <li><span class="ord">3</span><span class="txt">Con Supabase configurado aparece <b>Publicar catálogos a Supabase</b>; sin conexión la tesorería opera igual en modo local.</span></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="note info"><strong>Permisos:</strong> SuperAdmin, Contador / Fiscal y Tesorero / Cuentas por Pagar pueden operar; el rol Auditor / Operaciones solo consulta. Las acciones se controlan por pestaña: crear, editar, aprobar, anular, conciliar, exportar, imprimir y reportes.</div>
+          <div class="note"><strong>Regla de oro:</strong> el Kardex es inmutable. No se borran movimientos, no se editan saldos y toda corrección pasa por anulación con reverso espejo y su asiento contable.</div>
+        </section>
+
         <!-- 9. Auditoría -->
         <section class="manual-section" id="sec-9">
           <div class="section-head">
@@ -842,6 +967,9 @@
             <li><span class="ord">7</span><span class="txt"><b>Permisos:</b> la interfaz oculta lo no permitido y la capa de datos rechaza la operación aunque se intente ejecutar directamente.</span></li>
             <li><span class="ord">8</span><span class="txt"><b>Persistencia:</b> la base se guarda en <code>localStorage</code> y los documentos en IndexedDB. Los datos siguen disponibles al recargar la página.</span></li>
             <li><span class="ord">9</span><span class="txt"><b>Inicio de sesión:</b> cada sesión abre el Dashboard, nunca el último módulo visitado.</span></li>
+            <li><span class="ord">10</span><span class="txt"><b>Kardex de tesorería inmutable:</b> no se borran movimientos ni se editan saldos; toda corrección se hace con anulación y reverso espejo, con su asiento contable.</span></li>
+            <li><span class="ord">11</span><span class="txt"><b>Período conciliado y cerrado:</b> no se registran ni anulan movimientos con fecha igual o anterior al corte hasta reabrir la conciliación.</span></li>
+            <li><span class="ord">12</span><span class="txt"><b>Disponibilidad neta real:</b> al saldo de bancos se le restan los fondos de clientes y conductores que la empresa solo custodia.</span></li>
           </ul>
         </section>
 
@@ -891,7 +1019,7 @@
         </section>
 
         <div class="footer-manual">
-          ENVIA ERP · Manual de Usuario v1.6.0 · noviembre de 2026 · <br>
+          ENVIA ERP · Manual de Usuario v1.7.0 · diciembre de 2026 · <br>
           <strong>Moneda funcional:</strong> Bolívares (VES) · <strong>Tasa BCV:</strong> automática y solo lectura · <strong>Auditoría:</strong> bitácora de cambios activada
         </div>
       </main>

@@ -56,6 +56,13 @@
       { id: 'payables-payments', label: 'Pagos', icon: 'wallet', action: 'pagar' },
       { id: 'payables-reports', label: 'Reportes', icon: 'chart', action: 'reportes' }
     ] },
+    treasury: { label: 'Tesorería y Bancos', sub: 'Kardex inmutable, bandeja de apps, conciliación y flujo de caja', icon: 'bank', group: 'Finanzas', module: 'treasury', subitems: [
+      { id: 'treasury-summary', label: 'Resumen de tesorería', icon: 'bank', action: 'ver' },
+      { id: 'treasury-queue', label: 'Bandeja Apps', icon: 'activity', action: 'aprobar' },
+      { id: 'treasury-kardex', label: 'Kardex y operaciones', icon: 'book', action: 'ver' },
+      { id: 'treasury-reports', label: 'Reportes', icon: 'chart', action: 'reportes' },
+      { id: 'treasury-master', label: 'Mantenimientos', icon: 'settings', action: 'editar' }
+    ] },
     audit: { label: 'Bitácora de Auditoría', sub: 'Quién modificó qué, cuándo y con qué usuario', icon: 'activity', group: 'Sistema', module: 'audit', subitems: null },
     users: { label: 'Usuarios del sistema', sub: 'Roles, accesos y seguridad', icon: 'shield', group: 'Sistema', module: 'users', subitems: [
       { id: 'users-list', label: 'Usuarios', icon: 'shield', action: 'ver' },
@@ -222,6 +229,7 @@
     if (module === 'services') return db.services.filter((s) => s.fecha >= NS.store.iso(1)).length;
     if (module === 'partners') return db.partners.filter((p) => p.estatus === 'Activo').length;
     if (module === 'inventory') return db.products.filter((p) => p.activo && p.stock <= p.stock_min).length;
+    if (module === 'treasury') return (db.treasuryQueue || []).filter((q) => q.estado === 'PENDIENTE').length;
     return 0;
   }
 

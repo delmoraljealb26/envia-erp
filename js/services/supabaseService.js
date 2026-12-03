@@ -695,11 +695,48 @@
     return n;
   }
 
+  async function rpc(fnName, args) {
+    if (!isConfigured()) throw new Error('Supabase no está configurado.');
+    const name = String(fnName || '').replace(/[^a-zA-Z0-9_]/g, '');
+    if (!name) throw new Error('Función RPC no válida.');
+    let lastError = null;
+    for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt++) {
+      try {
+        return await withTimeout(async (signal) => {
+          const res = await fetch(baseUrl() + '/rest/v1/rpc/' + name, {
+            method: 'POST',
+            signal,
+            headers: headers({ Prefer: 'return=representation' }),
+            body: JSON.stringify(args || {})
+          });
+          const text = await res.text();
+          let body = null;
+          try { body = text ? JSON.parse(text) : null; } catch (e) { body = text; }
+          if (!res.ok) {
+            const msg = body && (body.message || body.hint || body.details) ? (body.message || body.hint || body.details) : ('HTTP ' + res.status);
+            throw new Error(msg);
+          }
+          return body;
+        }, REQUEST_TIMEOUT_MS, 'RPC ' + name);
+      } catch (err) {
+        lastError = err;
+        if (!isNetworkFailure(err) || attempt === RETRY_DELAYS_MS.length) throw err;
+        await sleep(RETRY_DELAYS_MS[attempt]);
+      }
+    }
+    throw lastError;
+  }
+
+  async function select(table, query) {
+    return rest(table + (query ? '?' + query : ''));
+  }
+
   NS.supabase = {
     getConfig, saveConfig, isConfigured, testConnection,
     uploadDocument, getDocumentUrl, resolve, deleteDocument, fileToDataUrl,
     syncAll, pullClientsDrivers,
     filesReady, importFiles,
-    listFiles: getFiles
+    listFiles: getFiles,
+    rest, rpc, select
   };
 })();

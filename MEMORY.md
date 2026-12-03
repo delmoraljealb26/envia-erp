@@ -1,11 +1,11 @@
 # MEMORY.md - ENVIA ERP
 ## Registro del proyecto para continuación de tareas
 
-**Fecha:** 11 de noviembre de 2026
+**Fecha:** 2 de diciembre de 2026
 
 **Estado:** Proyecto completo y funcional
 
-**Versión:** 1.14.0
+**Versión:** 1.15.0
 
 ---
 
@@ -23,6 +23,7 @@ EnVia/
 │   │   ├── exchangeRateService.js # Tasa BCV oficial (DolarVZLA), caché e históricos
 │   │   ├── ocrService.js          # Lectura IA opcional de fechas de documentos
 │   │   ├── chatbotService.js      # Asistente Gemini, contexto RBAC y widget flotante
+│   │   ├── treasuryService.js    # Tesorería: Kardex, transferencias, reversos, conciliación y RPCs
 │   │   ├── sessionService.js      # Sesión, RBAC y expiración
 │   │   ├── routerService.js       # Rutas, shell, topbar, sidebar y tasa BCV
 │   │   ├── experienceService.js   # Tema, command palette y experiencia visual
@@ -39,11 +40,14 @@ EnVia/
 │       ├── accounting.js          # Contabilidad: asientos, libros, reportes
 │       ├── taxes.js               # Tributos: IVA, IGTF, ISLR, retenciones
 │       ├── payables.js            # Cuentas por pagar: proveedores, facturas, pagos
+│       ├── treasury.js            # Tesorería y Bancos: resumen, bandeja, Kardex, reportes, maestros
 │       ├── reports.js             # Centro de reportes, impresión y Excel por módulo
 │       ├── audit.js               # Bitácora de auditoría
 │       ├── users.js               # Usuarios del sistema, roles y permisos granulares
 │       └── settings.js            # Configuración Supabase, sistema y Asistente ChatBot
 ├── sql/supabase_schema.sql        # Esquema SQL completo (tablas, buckets, RLS, seeds)
+├── supabase/migrations/
+│   └── treasury_module.sql        # Módulo de Tesorería: tablas, RPCs, RLS y seeds (ejecutar después del esquema base)
 ├── docs/
 │   ├── constitution.md            # Constitución vinculante del proyecto
 │   └── manual_usuario.md          # Manual de usuario final (este se mantiene actualizado)
@@ -66,7 +70,7 @@ EnVia/
 
 ---
 
-## 3. Módulos implementados (12 rutas)
+## 3. Módulos implementados (13 rutas)
 
 1. **Dashboard** - Tablero de operación: banda de 14 días, ritmo de ingresos, composición/cobros, CxP, alertas documentales, stock y cartera de asociados
 2. **Servicios** - Carreras y encomiendas con IVA/IGTF/comisión, asientos automáticos
@@ -77,9 +81,10 @@ EnVia/
 7. **Contabilidad** - Plan de cuentas, asientos, libro diario, mayor, balance, resultados, libros SENIAT
 8. **Tributos & BCV** - IVA (16%/8%/0%), IGTF (3%), ISLR (Decreto 1.808), retenciones
 9. **Cuentas por Pagar** - Proveedores, facturas, retenciones IVA/ISLR, pagos, envejecimiento
-10. **Bitácora de Auditoría** - Quién modificó qué, cuándo, usuario, fecha y hora
-11. **Usuarios del sistema** - Usuarios, roles base/personalizados, permisos por módulo/pestaña/acción
-12. **Configuración Supabase** - Conexión opcional a Supabase
+10. **Tesorería y Bancos** - Resumen de disponibilidad, bandeja de apps, Kardex inmutable, transferencias, reversos, conciliación y reportes
+11. **Bitácora de Auditoría** - Quién modificó qué, cuándo, usuario, fecha y hora
+12. **Usuarios del sistema** - Usuarios, roles base/personalizados, permisos por módulo/pestaña/acción
+13. **Configuración Supabase** - Conexión opcional a Supabase
 
 ---
 
@@ -99,6 +104,10 @@ EnVia/
 - **Sesión:** 12 horas expiración, sessionStorage. Cada inicio de sesión abre el Dashboard.
 - **Documentos:** ruta `/{bucket}/{cedula_rif}/{tipoDocumento}_{timestamp}.{ext}`, máximo 10 MB, PDF/JPG/PNG/WEBP; IndexedDB con fallback local.
 - **Supabase:** Opcional. App funciona 100% en local con `localStorage` y archivos en IndexedDB.
+- **Kardex de tesorería inmutable:** no se elimina ningún movimiento (ni local ni remoto). Las correcciones se hacen con anulación + reverso espejo, que genera su propio asiento.
+- **Saldos de tesorería:** solo los calcula el motor (local) o PostgreSQL (RPC). Nunca se editan a mano; el saldo inicial solo se modifica si la cuenta no tiene movimientos.
+- **Período cerrado:** una conciliación `CERRADA` bloquea movimientos y anulaciones con fecha ≤ corte.
+- **Disponibilidad neta:** saldo de bancos − fondos de clientes (wallet) − fondos de conductores por liquidar.
 
 ---
 
@@ -875,6 +884,81 @@ se necesita una API Key de pago.
 
 ---
 
+## 5.23 Módulo Tesorería y Bancos + compactación segura (02/12/2026)
+
+**Objetivo:** incorporar el módulo de Tesorería en tres fases (compactación,
+módulo completo con Supabase, documentación) sin romper los módulos existentes,
+el chatbot ni el workflow de keep-alive.
+
+### Fase 1 · Compactación segura
+- `exchangeRateService.start()`: eliminados `console.log` de depuración y
+  variables sin uso.
+- `store.js`: extraído `DEFAULT_SYSTEM_PARAMS` (una sola fuente de parámetros
+  por defecto en lugar de literales repetidos en el seed y la migración).
+- `ui.js`: nuevo helper `ui.shortDate()` reutilizado por el Dashboard y la
+  Tesorería, en lugar de formateos de fecha duplicados.
+- `dashboard.js`: usa `ui.shortDate()`.
+- **Ahorro estimado:** ~35–40 líneas netas y 3 bloques duplicados menos
+  (≈1,5 % del JS de servicios/módulos); sin cambios funcionales.
+
+### Fase 2 · Módulo Tesorería y Bancos
+**Archivos nuevos**
+- `js/services/treasuryService.js` — motor local (espejo de las invariantes de
+  los RPC) + puente remoto: catálogos y seeds, movimientos, transferencias,
+  reversos, bandeja, conciliaciones, métricas, datos de reportes, CRUD de
+  maestros, captura de tasas, publicación de catálogos y `pullEntry` para
+  cachear el asiento generado.
+- `js/modules/treasury.js` — UI de cinco pestañas, modales, exportación
+  CSV/Excel, impresión y detalle de movimientos.
+- `supabase/migrations/treasury_module.sql` — tablas, índices, trigger de
+  inmutabilidad, seeds, RLS, helpers y RPCs. **Se ejecuta después de
+  `sql/supabase_schema.sql`.**
+
+**Archivos modificados**
+- `store.js`: permisos (`treasury` con pestañas y acciones), roles por defecto,
+  cuentas contables nuevas (`1.1.1.05`, `1.1.1.06`, `1.1.1.07`, `4.2.1.04`,
+  `4.2.1.05`, `6.1.2.07`, `6.1.2.08`), colecciones y guardas de esquema.
+- `routerService.js`: ruta `treasury`, menú y contador de pendientes.
+- `supabaseService.js`: expuestos `rest`, `rpc` y `select`.
+- `index.html`: carga de `treasuryService.js` y `treasury.js`.
+- `css/styles.css`: estilos de KPIs, filtros, Kardex, reportes, grids y
+  responsive/tema oscuro.
+- `chatbotService.js`: conocimiento de Tesorería y entrada en `MODULE_ORDER`.
+- `manual.html`, `docs/manual_usuario.md`, `MEMORY.md`.
+
+### Arquitectura de Tesorería
+- Pestañas: **Resumen · Bandeja Apps · Kardex y operaciones · Reportes ·
+  Mantenimientos**.
+- Tablas remotas: `banks`, `bank_accounts`, `payment_methods`,
+  `treasury_concepts`, `exchange_rates`, `bank_movements`, `treasury_app_queue`,
+  `bank_reconciliations`, `treasury_audit_logs`.
+- `cuenta_contable_id` es `text` y referencia `chart_of_accounts(codigo)`.
+- RPCs: `rpc_register_bank_movement`, `rpc_transfer_between_accounts`,
+  `rpc_reverse_bank_movement`, `rpc_process_app_queue_item`,
+  `rpc_reconcile_bank_account`.
+- Retornos: registro/bandeja `{ok,movement_id,entry_id,saldo_actual,warning}`;
+  transferencia `{ok,group_id,origen_id,destino_id,entry_id,diferencial,warning}`;
+  reverso `{ok,mirror_id,entry_id,saldo_actual,warning}`; conciliación
+  `{ok,reconciliation_id,estado}`.
+- En modo remoto la mutación va por RPC y luego se refrescan las tablas de
+  tesorería y el asiento (`pullEntry`) para que Contabilidad quede consistente.
+- Sin Supabase el motor local aplica las mismas reglas: bloqueo de período
+  cerrado, antiduplicado de referencias de entrada, secuencia de saldos,
+  prohibición de fechas anteriores al último movimiento confirmado y asiento
+  automático por cada operación.
+- IGTF: en `ENTRADA` reduce el depósito neto; en `SALIDA` aumenta el egreso.
+- Transferencias con monedas distintas: diferencial a `4.2.1.04` (ganancia) o
+  `6.1.2.07` (pérdida); comisiones a `6.1.2.05`.
+
+### Validación ejecutada
+- `node --check` en todos los JS modificados.
+- Chrome headless: 13 módulos y 5 pestañas sin errores de consola.
+- Flujos probados: movimiento manual con asiento, transferencia misma moneda,
+  transferencia con diferencial, reverso espejo, aprobación de bandeja,
+  bloqueo de período cerrado y bloqueo de referencia duplicada.
+
+---
+
 ## 6. Próximas tareas pendientes (opcionales)
 
 1. **Integración WhatsApp** para notificaciones a conductores (pendiente de conversación con equipo).
@@ -890,7 +974,7 @@ se necesita una API Key de pago.
 
 1. Abrir `index.html` directamente en Chrome (doble clic o `file:///`).
 2. Iniciar sesión con `ENVIA` / `123456789`.
-3. Todos los 12 módulos están operativos (incluye Negocios Asociados y Tienda & Inventario).
+3. Todos los 13 módulos están operativos (incluye Negocios Asociados, Tienda & Inventario y Tesorería y Bancos).
 4. Si necesita agregar una función nueva:
    - Crear módulo en `js/modules/`.
    - Registrar ruta en `js/app.js` (objeto `MODULES`).
@@ -909,3 +993,4 @@ se necesita una API Key de pago.
 - `manual.html` - Versión gráfica interactiva del manual
 - `README.md` - Quick start y credenciales
 - `sql/supabase_schema.sql` - Esquema SQL completo
+- `supabase/migrations/treasury_module.sql` - Módulo de Tesorería (tablas, RPCs, RLS y seeds)

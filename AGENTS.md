@@ -78,11 +78,13 @@ js/
     supabaseService.js   # REST, Storage, sync, fallback
     experienceService.js # tema, command palette y experiencia visual
     chatbotService.js     # Asistente Gemini, contexto RBAC y widget flotante
+    treasuryService.js    # Tesorería: Kardex, transferencias, reversos, conciliación y RPCs
   modules/
     ui.js                # helpers, iconos, modales, gráficos, print/CSV
     dashboard.js clients.js drivers.js services.js
-    accounting.js taxes.js payables.js users.js settings.js
+    accounting.js taxes.js payables.js treasury.js users.js settings.js
 sql/supabase_schema.sql
+supabase/migrations/treasury_module.sql
 docs/constitution.md
 .opencode/agents/*.md
 ```
@@ -93,7 +95,7 @@ docs/constitution.md
 2. Inspecciona el código existente y sigue sus patrones.
 3. Haz cambios pequeños y coherentes; no reescribas módulos completos sin causa.
 4. Valida sintaxis: `node --check` sobre cada archivo JS modificado.
-5. Prueba en Chrome: login, navegación por los 12 módulos, alta/edición,
+5. Prueba en Chrome: login, navegación por los 13 módulos, alta/edición,
    exportación, impresión y recarga.
 6. Verifica que la app siga abriendo con `file://` y sin Supabase.
 7. Reporta archivos tocados, pruebas ejecutadas y riesgos pendientes.
@@ -111,7 +113,7 @@ docs/constitution.md
 ## 8. Criterios de aceptación
 
 - La app abre y funciona sin servidor ni Supabase.
-- Los 12 módulos renderizan sin errores de consola y respetan los permisos
+- Los 13 módulos renderizan sin errores de consola y respetan los permisos
   granulares del rol o del usuario.
 - Los cuatro roles ven solo lo permitido y las acciones de escritura se bloquean
   para `Auditor / Operaciones`.
