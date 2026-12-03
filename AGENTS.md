@@ -84,7 +84,7 @@ js/
     dashboard.js clients.js drivers.js services.js
     accounting.js taxes.js payables.js treasury.js users.js settings.js
 sql/supabase_schema.sql
-supabase/migrations/treasury_module.sql
+supabase/migrations/20261202000000_treasury_module.sql
 docs/constitution.md
 .opencode/agents/*.md
 ```

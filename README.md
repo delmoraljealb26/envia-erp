@@ -180,7 +180,7 @@ La app funciona sin Supabase. Para habilitar la nube:
    El script crea tablas, índices, triggers, políticas RLS, los buckets
    `documentos-clientes`, `documentos-conductores` y `fotos-vehiculos`, y sus
    políticas de Storage.
-3. Ejecuta [`supabase/migrations/treasury_module.sql`](supabase/migrations/treasury_module.sql)
+3. Ejecuta [`supabase/migrations/20261202000000_treasury_module.sql`](supabase/migrations/20261202000000_treasury_module.sql)
    para habilitar el módulo de **Tesorería y Bancos** (tablas, cuentas contables,
    RPCs, RLS y semillas). Es idempotente y debe correr **después** del esquema base.
 4. En **Configuración Supabase**, ingresa la URL del proyecto y la `anon key`.
@@ -240,7 +240,7 @@ js/app.js
 js/services/{store,supabaseService,exchangeRateService,sessionService,routerService,treasuryService,errorService,ocrService}.js
 js/modules/{login,ui,dashboard,clients,drivers,partners,inventory,services,accounting,taxes,payables,treasury,reports,audit,users,settings}.js
 sql/supabase_schema.sql
-supabase/migrations/treasury_module.sql
+supabase/migrations/20261202000000_treasury_module.sql
 docs/constitution.md
 docs/manual_usuario.md
 manual.html

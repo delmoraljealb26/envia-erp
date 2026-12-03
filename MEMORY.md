@@ -47,7 +47,7 @@ EnVia/
 │       └── settings.js            # Configuración Supabase, sistema y Asistente ChatBot
 ├── sql/supabase_schema.sql        # Esquema SQL completo (tablas, buckets, RLS, seeds)
 ├── supabase/migrations/
-│   └── treasury_module.sql        # Módulo de Tesorería: tablas, RPCs, RLS y seeds (ejecutar después del esquema base)
+│   └── 20261202000000_treasury_module.sql        # Módulo de Tesorería: tablas, RPCs, RLS y seeds (ejecutar después del esquema base)
 ├── docs/
 │   ├── constitution.md            # Constitución vinculante del proyecto
 │   └── manual_usuario.md          # Manual de usuario final (este se mantiene actualizado)
@@ -910,7 +910,7 @@ el chatbot ni el workflow de keep-alive.
   cachear el asiento generado.
 - `js/modules/treasury.js` — UI de cinco pestañas, modales, exportación
   CSV/Excel, impresión y detalle de movimientos.
-- `supabase/migrations/treasury_module.sql` — tablas, índices, trigger de
+- `supabase/migrations/20261202000000_treasury_module.sql` — tablas, índices, trigger de
   inmutabilidad, seeds, RLS, helpers y RPCs. **Se ejecuta después de
   `sql/supabase_schema.sql`.**
 
@@ -993,4 +993,4 @@ el chatbot ni el workflow de keep-alive.
 - `manual.html` - Versión gráfica interactiva del manual
 - `README.md` - Quick start y credenciales
 - `sql/supabase_schema.sql` - Esquema SQL completo
-- `supabase/migrations/treasury_module.sql` - Módulo de Tesorería (tablas, RPCs, RLS y seeds)
+- `supabase/migrations/20261202000000_treasury_module.sql` - Módulo de Tesorería (tablas, RPCs, RLS y seeds)

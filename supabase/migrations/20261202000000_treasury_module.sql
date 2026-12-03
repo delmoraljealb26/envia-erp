@@ -1,23 +1,23 @@
 -- ============================================================================
--- ENVIA ERP Â· TESORERÃA Y BANCOS
--- MigraciÃ³n idempotente para Supabase / PostgreSQL.
+-- ENVIA ERP · TESORERÍA Y BANCOS
+-- Migración idempotente para Supabase / PostgreSQL.
 --
 -- Requisitos: haber aplicado antes `sql/supabase_schema.sql` (plan de cuentas,
 -- tax_parameters, accounting_entries, accounting_entry_lines y set_updated_at).
 --
 -- Principios que implementa:
 --   1. Kardex inmutable: los movimientos no se editan ni se eliminan. Las
---      correcciones se hacen con anulaciÃ³n + reverso espejo.
---   2. Saldos calculados Ãºnicamente aquÃ­ (PostgreSQL) y bloqueados por fila
---      con SELECT ... FOR UPDATE. La aplicaciÃ³n nunca escribe saldos a mano.
---   3. PerÃ­odos cerrados: una conciliaciÃ³n CERRADA bloquea movimientos con
+--      correcciones se hacen con anulación + reverso espejo.
+--   2. Saldos calculados únicamente aquí (PostgreSQL) y bloqueados por fila
+--      con SELECT ... FOR UPDATE. La aplicación nunca escribe saldos a mano.
+--   3. Períodos cerrados: una conciliación CERRADA bloquea movimientos con
 --      fecha igual o anterior al corte.
 --   4. Referencia antiduplicados: una ENTRADA confirmada no puede repetir la
 --      misma referencia en la misma cuenta.
 --   5. Todo movimiento confirmado genera su asiento contable (origen
 --      'treasury') con partida doble exacta y tasa BCV congelada.
 --
--- RPC expuestas a la aplicaciÃ³n:
+-- RPC expuestas a la aplicación:
 --   rpc_register_bank_movement
 --   rpc_transfer_between_accounts
 --   rpc_reverse_bank_movement
@@ -26,16 +26,16 @@
 -- ============================================================================
 
 -- ----------------------------------------------------------------------------
--- 0. Cuentas contables de tesorerÃ­a
+-- 0. Cuentas contables de tesorería
 -- ----------------------------------------------------------------------------
 insert into public.chart_of_accounts (codigo, id, nombre, nivel, naturaleza, moneda, estado)
 values
-  ('1.1.1.05', 'cta_1_1_1_05', 'Banco Binance Â· Wallet USDT',      'Cuenta de Movimiento', 'Deudora',   'USD', 'Activa'),
+  ('1.1.1.05', 'cta_1_1_1_05', 'Banco Binance · Wallet USDT',      'Cuenta de Movimiento', 'Deudora',   'USD', 'Activa'),
   ('1.1.1.06', 'cta_1_1_1_06', 'Caja Efectivo USD',                'Cuenta de Movimiento', 'Deudora',   'USD', 'Activa'),
-  ('1.1.1.07', 'cta_1_1_1_07', 'Banco Banesco Â· Cta. Corriente VES','Cuenta de Movimiento', 'Deudora',   'VES', 'Activa'),
+  ('1.1.1.07', 'cta_1_1_1_07', 'Banco Banesco · Cta. Corriente VES','Cuenta de Movimiento', 'Deudora',   'VES', 'Activa'),
   ('4.2.1.04', 'cta_4_2_1_04', 'Diferencial Cambiario (Ganancia)', 'Cuenta de Movimiento', 'Acreedora', 'VES', 'Activa'),
   ('4.2.1.05', 'cta_4_2_1_05', 'Otros Ingresos y Ajustes',         'Cuenta de Movimiento', 'Acreedora', 'VES', 'Activa'),
-  ('6.1.2.07', 'cta_6_1_2_07', 'Diferencial Cambiario (PÃ©rdida)',  'Cuenta de Movimiento', 'Deudora',   'VES', 'Activa'),
+  ('6.1.2.07', 'cta_6_1_2_07', 'Diferencial Cambiario (Pérdida)',  'Cuenta de Movimiento', 'Deudora',   'VES', 'Activa'),
   ('6.1.2.08', 'cta_6_1_2_08', 'Gastos Operativos Diversos',       'Cuenta de Movimiento', 'Deudora',   'VES', 'Activa')
 on conflict (codigo) do nothing;
 
@@ -59,7 +59,7 @@ alter table public.accounting_entries
   check (origen in ('manual','apertura','servicio','liquidacion','compra','pago','wallet','gasto','tienda','treasury'));
 
 -- ----------------------------------------------------------------------------
--- 1. CatÃ¡logos
+-- 1. Catálogos
 -- ----------------------------------------------------------------------------
 create table if not exists public.banks (
   id               text primary key,
@@ -194,7 +194,7 @@ create unique index if not exists uq_bank_movements_entry_ref
     and referencia is not null
     and btrim(referencia) <> '';
 
--- Inmutabilidad: no DELETE y solo se permiten cambios de estado/anulaciÃ³n.
+-- Inmutabilidad: no DELETE y solo se permiten cambios de estado/anulación.
 create or replace function public.treasury_block_movement_mutation()
 returns trigger
 language plpgsql
@@ -313,7 +313,7 @@ create trigger trg_bank_accounts_updated_at
   for each row execute function public.set_updated_at();
 
 -- ----------------------------------------------------------------------------
--- 5. Semillas de catÃ¡logos y cuentas
+-- 5. Semillas de catálogos y cuentas
 -- ----------------------------------------------------------------------------
 insert into public.banks (id, codigo_sudeban, nombre, pais) values
   ('00000000-0000-0000-0000-000000000102', '0102', 'Banco de Venezuela', 'Venezuela'),
@@ -321,7 +321,7 @@ insert into public.banks (id, codigo_sudeban, nombre, pais) values
   ('00000000-0000-0000-0000-000000000108', '0108', 'BBVA Provincial', 'Venezuela'),
   ('00000000-0000-0000-0000-000000000134', '0134', 'Banesco', 'Venezuela'),
   ('00000000-0000-0000-0000-000000000172', '0172', 'Bancamiga', 'Venezuela'),
-  ('00000000-0000-0000-0000-000000000191', '0191', 'Banco Nacional de CrÃ©dito', 'Venezuela'),
+  ('00000000-0000-0000-0000-000000000191', '0191', 'Banco Nacional de Crédito', 'Venezuela'),
   ('00000000-0000-0000-0000-000000009001', 'ZELLE', 'Zelle', 'Estados Unidos'),
   ('00000000-0000-0000-0000-000000009002', 'USDT', 'Binance / USDT', 'Global'),
   ('00000000-0000-0000-0000-000000009003', 'CAJA', 'Caja Efectivo', 'Venezuela')
@@ -330,7 +330,7 @@ on conflict do nothing;
 insert into public.payment_methods
   (id, nombre, moneda_permitida, requiere_referencia, requiere_capture, porcentaje_comision, aplica_igtf)
 values
-  ('20000000-0000-0000-0000-000000000001', 'Pago MÃ³vil', 'VES', true, false, 0, false),
+  ('20000000-0000-0000-0000-000000000001', 'Pago Móvil', 'VES', true, false, 0, false),
   ('20000000-0000-0000-0000-000000000002', 'Transferencia', 'TODAS', true, true, 0, false),
   ('20000000-0000-0000-0000-000000000003', 'Zelle', 'USD', true, true, 0.5, false),
   ('20000000-0000-0000-0000-000000000004', 'Binance Pay', 'USDT', true, true, 0.2, false),
@@ -343,15 +343,15 @@ insert into public.treasury_concepts
   (id, codigo, nombre, tipo, categoria_flujo, cuenta_contable_id, requiere_aprobacion)
 values
   ('30000000-0000-0000-0000-000000000001', 'COBRO_APP_CLIENTE', 'Cobro App Cliente', 'ENTRADA', 'OPERATIVO', '4.1.1.01', false),
-  ('30000000-0000-0000-0000-000000000002', 'LIQUIDACION_CONDUCTOR', 'LiquidaciÃ³n Conductor', 'SALIDA', 'OPERATIVO', '2.1.1.02', true),
-  ('30000000-0000-0000-0000-000000000003', 'PAGO_COMISION_EFECTIVO', 'Cobro de comisiÃ³n en efectivo', 'ENTRADA', 'OPERATIVO', '4.1.3.01', true),
+  ('30000000-0000-0000-0000-000000000002', 'LIQUIDACION_CONDUCTOR', 'Liquidación Conductor', 'SALIDA', 'OPERATIVO', '2.1.1.02', true),
+  ('30000000-0000-0000-0000-000000000003', 'PAGO_COMISION_EFECTIVO', 'Cobro de comisión en efectivo', 'ENTRADA', 'OPERATIVO', '4.1.3.01', true),
   ('30000000-0000-0000-0000-000000000004', 'GASTO_OPERATIVO', 'Gasto Operativo', 'SALIDA', 'OPERATIVO', '6.1.2.08', false),
-  ('30000000-0000-0000-0000-000000000005', 'NOMINA', 'NÃ³mina', 'SALIDA', 'OPERATIVO', '6.1.1.01', true),
-  ('30000000-0000-0000-0000-000000000006', 'COMISION_BANCARIA', 'ComisiÃ³n Bancaria', 'SALIDA', 'OPERATIVO', '6.1.2.05', false),
+  ('30000000-0000-0000-0000-000000000005', 'NOMINA', 'Nómina', 'SALIDA', 'OPERATIVO', '6.1.1.01', true),
+  ('30000000-0000-0000-0000-000000000006', 'COMISION_BANCARIA', 'Comisión Bancaria', 'SALIDA', 'OPERATIVO', '6.1.2.05', false),
   ('30000000-0000-0000-0000-000000000007', 'IGTF_3', 'IGTF 3%', 'SALIDA', 'OPERATIVO', '2.1.2.02', false),
   ('30000000-0000-0000-0000-000000000008', 'TRANSFERENCIA_INTERNA', 'Transferencia Interna', 'AMBOS', 'FINANCIAMIENTO', null, false),
   ('30000000-0000-0000-0000-000000000009', 'DIFERENCIAL_CAMBIARIO', 'Diferencial Cambiario', 'AMBOS', 'FINANCIAMIENTO', '4.2.1.04', false),
-  ('30000000-0000-0000-0000-000000000010', 'AJUSTE_CONCILIACION', 'Ajuste ConciliaciÃ³n', 'AMBOS', 'OPERATIVO', '4.2.1.05', true),
+  ('30000000-0000-0000-0000-000000000010', 'AJUSTE_CONCILIACION', 'Ajuste Conciliación', 'AMBOS', 'OPERATIVO', '4.2.1.05', true),
   ('30000000-0000-0000-0000-000000000011', 'PAGO_PROVEEDOR', 'Pago Proveedor', 'SALIDA', 'OPERATIVO', '2.1.1.01', true)
 on conflict do nothing;
 
@@ -377,7 +377,7 @@ insert into public.treasury_app_queue
   (id, tipo_solicitud, tercero_tipo, tercero_id, tercero_nombre, bank_account_id,
    payment_method_id, referencia, monto, moneda, tasa_bcv, estado)
 select
-  'q_demo_0001', 'PAGO_CLIENTE', 'CLIENTE', 'V-19654872', 'JesÃºs Alberto Mendoza',
+  'q_demo_0001', 'PAGO_CLIENTE', 'CLIENTE', 'V-19654872', 'Jesús Alberto Mendoza',
   '40000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001',
   'PM-883721', 4500, 'VES', coalesce((select bcv_rate from public.tax_parameters where id = 1), 1), 'PENDIENTE'
 on conflict do nothing;
@@ -386,7 +386,7 @@ insert into public.treasury_app_queue
   (id, tipo_solicitud, tercero_tipo, tercero_id, tercero_nombre, bank_account_id,
    payment_method_id, referencia, monto, moneda, tasa_bcv, estado)
 select
-  'q_demo_0002', 'RETIRO_CONDUCTOR', 'CONDUCTOR', 'V-16874321', 'Carlos Eduardo PÃ©rez',
+  'q_demo_0002', 'RETIRO_CONDUCTOR', 'CONDUCTOR', 'V-16874321', 'Carlos Eduardo Pérez',
   '40000000-0000-0000-0000-000000000002', '20000000-0000-0000-0000-000000000003',
   'ZL-773190', 120, 'USD', coalesce((select bcv_rate from public.tax_parameters where id = 1), 1), 'PENDIENTE'
 on conflict do nothing;
@@ -395,7 +395,7 @@ insert into public.treasury_app_queue
   (id, tipo_solicitud, tercero_tipo, tercero_id, tercero_nombre, bank_account_id,
    payment_method_id, referencia, monto, moneda, tasa_bcv, estado)
 select
-  'q_demo_0003', 'COMISION_EFECTIVO_CONDUCTOR', 'CONDUCTOR', 'V-22109876', 'Luis Fernando GÃ³mez',
+  'q_demo_0003', 'COMISION_EFECTIVO_CONDUCTOR', 'CONDUCTOR', 'V-22109876', 'Luis Fernando Gómez',
   '40000000-0000-0000-0000-000000000003', '20000000-0000-0000-0000-000000000006',
   'CJ-4451', 1176.75, 'VES', coalesce((select bcv_rate from public.tax_parameters where id = 1), 1), 'PENDIENTE'
 on conflict do nothing;
@@ -433,7 +433,7 @@ begin
 end;
 $$;
 
--- Inserta un asiento con sus lÃ­neas y devuelve el id.
+-- Inserta un asiento con sus líneas y devuelve el id.
 create or replace function public.treasury_insert_entry(
   p_fecha        date,
   p_rate         numeric,
@@ -463,7 +463,7 @@ begin
       or coalesce((l->>'haber')::numeric, 0) > 0;
 
   if v_count < 2 then
-    raise exception 'El asiento debe contener al menos dos lÃ­neas con movimiento.';
+    raise exception 'El asiento debe contener al menos dos líneas con movimiento.';
   end if;
   if abs(v_debe - v_haber) > 0.01 then
     raise exception 'Partida doble: el asiento no cuadra (DEBE %, HABER %).', v_debe, v_haber;
@@ -475,7 +475,7 @@ begin
   insert into public.accounting_entries
     (id, numero, fecha, descripcion, referencia, origen, tasa_bcv)
   values
-    (v_id, v_numero, coalesce(p_fecha, current_date), coalesce(p_descripcion, 'Asiento de tesorerÃ­a'),
+    (v_id, v_numero, coalesce(p_fecha, current_date), coalesce(p_descripcion, 'Asiento de tesorería'),
      p_referencia, 'treasury', round(coalesce(p_rate, 0), 4));
 
   insert into public.accounting_entry_lines
@@ -499,7 +499,7 @@ begin
 end;
 $$;
 
--- Genera el asiento estÃ¡ndar de un movimiento de tesorerÃ­a.
+-- Genera el asiento estándar de un movimiento de tesorería.
 create or replace function public.treasury_post_movement_entry(
   p_referencia    text,
   p_fecha         date,
@@ -540,7 +540,7 @@ begin
   if p_tipo = 'ENTRADA' then
     v_net := round(v_gross - v_com - v_igtf, 2);
     if v_net < 0 then
-      raise exception 'La comisiÃ³n y el IGTF superan el monto del ingreso.';
+      raise exception 'La comisión y el IGTF superan el monto del ingreso.';
     end if;
     if v_net > 0 then
       v_lines := v_lines || jsonb_build_array(jsonb_build_object('cuenta', p_bank_code, 'debe', v_net, 'haber', 0));
@@ -565,13 +565,13 @@ begin
 
   return public.treasury_insert_entry(
     p_fecha, p_rate,
-    'TesorerÃ­a Â· ' || coalesce(p_concept_name, 'Movimiento') || ' Â· ' || coalesce(p_descripcion, p_referencia, ''),
+    'Tesorería · ' || coalesce(p_concept_name, 'Movimiento') || ' · ' || coalesce(p_descripcion, p_referencia, ''),
     p_referencia, v_lines, p_usuario
   );
 end;
 $$;
 
--- NÃºcleo atÃ³mico de registro. Bloquea la cuenta, calcula el saldo y postea.
+-- Núcleo atómico de registro. Bloquea la cuenta, calcula el saldo y postea.
 create or replace function public.treasury_register_movement(
   p_bank_account_id  text,
   p_fecha_operacion  date,
@@ -621,18 +621,18 @@ declare
   v_igtf_usd numeric(16,2);
 begin
   if v_tipo not in ('ENTRADA', 'SALIDA') then
-    raise exception 'Tipo de movimiento invÃ¡lido.';
+    raise exception 'Tipo de movimiento inválido.';
   end if;
   if v_origen not in ('APP_CLIENTE','APP_CONDUCTOR','MANUAL','TRANSFERENCIA_INTERNA','AJUSTE','REVERSO') then
-    raise exception 'Origen de movimiento invÃ¡lido.';
+    raise exception 'Origen de movimiento inválido.';
   end if;
 
   select * into v_acc from public.bank_accounts where id = p_bank_account_id for update;
   if not found then
-    raise exception 'Selecciona una cuenta bancaria vÃ¡lida.';
+    raise exception 'Selecciona una cuenta bancaria válida.';
   end if;
   if not v_acc.activo then
-    raise exception 'La cuenta bancaria estÃ¡ inactiva.';
+    raise exception 'La cuenta bancaria está inactiva.';
   end if;
 
   if coalesce(p_monto_original, 0) <= 0 then
@@ -651,7 +651,7 @@ begin
        and r.estado = 'CERRADA'
        and r.fecha_corte >= v_fecha
   ) then
-    raise exception 'El perÃ­odo contable estÃ¡ cerrado para esa fecha. Usa una fecha posterior al corte.';
+    raise exception 'El período contable está cerrado para esa fecha. Usa una fecha posterior al corte.';
   end if;
 
   if exists (
@@ -660,15 +660,15 @@ begin
        and m.estado in ('CONFIRMADO','CONCILIADO')
        and m.fecha_operacion > v_fecha
   ) then
-    raise exception 'La fecha no puede ser anterior al Ãºltimo movimiento de la cuenta. Registra primero las operaciones pendientes.';
+    raise exception 'La fecha no puede ser anterior al último movimiento de la cuenta. Registra primero las operaciones pendientes.';
   end if;
 
   select * into v_con from public.treasury_concepts where id = p_concept_id;
   if not found then
-    raise exception 'Selecciona un concepto de tesorerÃ­a.';
+    raise exception 'Selecciona un concepto de tesorería.';
   end if;
   if not v_con.activo then
-    raise exception 'El concepto de tesorerÃ­a estÃ¡ inactivo.';
+    raise exception 'El concepto de tesorería está inactivo.';
   end if;
   if v_con.tipo <> 'AMBOS' and v_con.tipo <> v_tipo then
     raise exception 'El concepto % no aplica a movimientos de tipo %.', v_con.codigo, v_tipo;
@@ -753,7 +753,7 @@ end;
 $$;
 
 -- ----------------------------------------------------------------------------
--- 7. RPC pÃºblicas
+-- 7. RPC públicas
 -- ----------------------------------------------------------------------------
 create or replace function public.rpc_register_bank_movement(
   p_bank_account_id   text,
@@ -852,10 +852,10 @@ begin
                      else round(public.treasury_convert(p_monto, v_origen.moneda, v_destino.moneda, v_rate), 2) end;
 
   if coalesce(p_comision_origen, 0) >= p_monto then
-    raise exception 'La comisiÃ³n de origen debe ser menor al monto transferido.';
+    raise exception 'La comisión de origen debe ser menor al monto transferido.';
   end if;
   if coalesce(p_comision_destino, 0) >= v_amount_d then
-    raise exception 'La comisiÃ³n de destino debe ser menor al monto acreditado.';
+    raise exception 'La comisión de destino debe ser menor al monto acreditado.';
   end if;
 
   v_out := public.treasury_register_movement(
@@ -900,7 +900,7 @@ begin
     end if;
     v_entry := public.treasury_insert_entry(
       v_fecha, v_rate,
-      'Transferencia interna ' || v_origen.alias || ' â†’ ' || v_destino.alias,
+      'Transferencia interna ' || v_origen.alias || ' → ' || v_destino.alias,
       v_group, v_lines, p_usuario
     );
   end if;
@@ -957,7 +957,7 @@ begin
     raise exception 'Solo se anulan movimientos confirmados o conciliados.';
   end if;
   if length(v_reason) < 4 then
-    raise exception 'Indica el motivo de la anulaciÃ³n (mÃ­nimo 4 caracteres).';
+    raise exception 'Indica el motivo de la anulación (mínimo 4 caracteres).';
   end if;
   if exists (
     select 1 from public.bank_reconciliations r
@@ -965,7 +965,7 @@ begin
        and r.estado = 'CERRADA'
        and r.fecha_corte >= current_date
   ) then
-    raise exception 'El perÃ­odo estÃ¡ cerrado: no se puede anular. Reabre la conciliaciÃ³n.';
+    raise exception 'El período está cerrado: no se puede anular. Reabre la conciliación.';
   end if;
 
   select * into v_acc from public.bank_accounts where id = v_orig.bank_account_id for update;
@@ -976,7 +976,7 @@ begin
   v_rate := coalesce(v_orig.tasa_bcv_aplicada,
                      (select bcv_rate from public.tax_parameters where id = 1), 0);
   if v_rate <= 0 then
-    raise exception 'La tasa BCV del movimiento no es vÃ¡lida.';
+    raise exception 'La tasa BCV del movimiento no es válida.';
   end if;
 
   update public.bank_movements
@@ -1027,7 +1027,7 @@ begin
      where l.entry_id = v_orig.entry_id;
     if jsonb_array_length(v_lines) >= 2 then
       v_entry := public.treasury_insert_entry(
-        current_date, v_rate, 'Reverso tesorerÃ­a Â· ' || v_orig.id, v_mirror, v_lines, p_usuario
+        current_date, v_rate, 'Reverso tesorería · ' || v_orig.id, v_mirror, v_lines, p_usuario
       );
       update public.bank_movements set entry_id = v_entry where id = v_mirror;
     end if;
@@ -1087,7 +1087,7 @@ begin
 
   if v_decision = 'RECHAZADO' then
     if length(btrim(coalesce(p_motivo, ''))) < 4 then
-      raise exception 'Indica el motivo del rechazo (mÃ­nimo 4 caracteres).';
+      raise exception 'Indica el motivo del rechazo (mínimo 4 caracteres).';
     end if;
     update public.treasury_app_queue
        set estado = 'RECHAZADO',
@@ -1104,7 +1104,7 @@ begin
   end if;
 
   if v_decision <> 'APROBADO' then
-    raise exception 'DecisiÃ³n invÃ¡lida. Usa APROBADO o RECHAZADO.';
+    raise exception 'Decisión inválida. Usa APROBADO o RECHAZADO.';
   end if;
 
   v_bank   := coalesce(nullif(p_bank_account_id, ''), v_q.bank_account_id);
@@ -1152,8 +1152,8 @@ begin
     v_q.tercero_id,
     case
       when v_q.tipo_solicitud = 'PAGO_CLIENTE' then 'Pago reportado por ' || coalesce(v_q.tercero_nombre, 'cliente')
-      when v_q.tipo_solicitud = 'COMISION_EFECTIVO_CONDUCTOR' then 'ComisiÃ³n en efectivo de ' || coalesce(v_q.tercero_nombre, 'conductor')
-      else 'LiquidaciÃ³n a ' || coalesce(v_q.tercero_nombre, 'conductor')
+      when v_q.tipo_solicitud = 'COMISION_EFECTIVO_CONDUCTOR' then 'Comisión en efectivo de ' || coalesce(v_q.tercero_nombre, 'conductor')
+      else 'Liquidación a ' || coalesce(v_q.tercero_nombre, 'conductor')
     end,
     v_q.monto, v_q.moneda,
     coalesce(nullif(v_q.tasa_bcv, 0), (select bcv_rate from public.tax_parameters where id = 1)),
@@ -1215,26 +1215,26 @@ declare
   v_banco  numeric(16,2);
 begin
   if v_estado not in ('ABIERTA','CERRADA') then
-    raise exception 'Estado de conciliaciÃ³n invÃ¡lido.';
+    raise exception 'Estado de conciliación inválido.';
   end if;
 
   select * into v_acc from public.bank_accounts where id = p_bank_account_id for update;
   if not found then
-    raise exception 'Cuenta bancaria no vÃ¡lida.';
+    raise exception 'Cuenta bancaria no válida.';
   end if;
 
   if exists (
     select 1 from public.bank_reconciliations r
      where r.bank_account_id = v_acc.id and r.fecha_corte = v_fecha and r.estado = v_estado
   ) then
-    raise exception 'Ya existe una conciliaciÃ³n % para esa cuenta y fecha de corte.', lower(v_estado);
+    raise exception 'Ya existe una conciliación % para esa cuenta y fecha de corte.', lower(v_estado);
   end if;
 
   if v_estado = 'CERRADA' and exists (
     select 1 from public.bank_reconciliations r
      where r.bank_account_id = v_acc.id and r.estado = 'CERRADA' and r.fecha_corte > v_fecha
   ) then
-    raise exception 'No puedes cerrar un perÃ­odo anterior a un cierre ya existente.';
+    raise exception 'No puedes cerrar un período anterior a un cierre ya existente.';
   end if;
 
   v_libro := round(coalesce(v_acc.saldo_actual, 0), 2);
@@ -1269,7 +1269,7 @@ end;
 $$;
 
 -- ----------------------------------------------------------------------------
--- 8. Seguridad (RLS de demostraciÃ³n, igual patrÃ³n que el resto del esquema)
+-- 8. Seguridad (RLS de demostración, igual patrón que el resto del esquema)
 -- ----------------------------------------------------------------------------
 alter table public.banks                 enable row level security;
 alter table public.payment_methods       enable row level security;
@@ -1316,8 +1316,8 @@ to anon, authenticated;
 revoke delete on public.bank_movements from anon, authenticated;
 
 comment on table public.bank_movements is
-  'Kardex bancario inmutable. Sin DELETE; correcciones por anulaciÃ³n + reverso espejo.';
+  'Kardex bancario inmutable. Sin DELETE; correcciones por anulación + reverso espejo.';
 comment on table public.bank_accounts is
-  'Cuentas bancarias, caja y wallets. saldo_actual solo lo modifican las RPC de tesorerÃ­a.';
+  'Cuentas bancarias, caja y wallets. saldo_actual solo lo modifican las RPC de tesorería.';
 comment on table public.treasury_app_queue is
-  'Bandeja pre-tesorerÃ­a: pagos de clientes, comisiones y retiros/liquidaciones de conductores.';
+  'Bandeja pre-tesorería: pagos de clientes, comisiones y retiros/liquidaciones de conductores.';
